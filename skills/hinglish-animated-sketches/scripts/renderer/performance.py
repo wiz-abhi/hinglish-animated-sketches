@@ -8,6 +8,7 @@ A shot opts in with performance=id. Old shots are unchanged.
 from math import isfinite, hypot, sin, cos, pi
 from .paper import smooth
 from .puppets import position_hand, hand
+from .arm_motion import validate_arm, drive_arm, sample_curve, grip_wrist, grip_offset
 
 def sample(track,u,steps=False):
     """A key is [phase,value...] or [phase,variant] for step tracks."""
@@ -54,6 +55,10 @@ def validate_score(data):
         if 'visible' in p:sample(p['visible'],.5,True)
         for name in p.get('sockets',{}):socket(data,ident,name,.5)
     for actor,perf in data['actors'].items():
+        for side,arm in perf.get('arms',{}).items():
+            if side not in ('near','far'):raise ValueError('bad authored hand name')
+            validate_arm(arm)
+            if side in perf and 'wrist' in arm:raise ValueError('duplicate wrist tracks: '+actor+'.'+side)
         for track in ('body','head','near','far'):
             if track in perf:sample(perf[track],.5)
         for side,groups in perf.get('contacts',{}).items():
@@ -63,11 +68,15 @@ def validate_score(data):
                 a,b=g['during']
                 if not(0<=a<b<=1 and prior<=a):raise ValueError("overlapping or invalid hand ownership")
                 prior=b
+                if g.get('grasp') and side not in perf.get('arms',{}):
+                    raise ValueError('material grasp must have an authored anatomical hand')
                 for at in (a,b):
                     target=socket(data,g['piece'],g['socket'],at)
                     # A discontinuity at seize/release hides a hand teleport: require
                     # that the free hand already lies at its socket at either boundary.
-                    if side in perf and at not in (0.,1.) and hypot(*(x-y for x,y in zip(target,sample(perf[side],at))))>1.5:
+                    wristtrack=perf.get('arms',{}).get(side,{}).get('wrist')
+                    free=sample_curve(wristtrack,at) if wristtrack else sample(perf[side],at) if side in perf else None
+                    if free is not None and not g.get('grasp') and at not in (0.,1.) and hypot(*(x-y for x,y in zip(target,free)))>1.5:
                         raise ValueError(f"{actor}.{side} misses {g['piece']}.{g['socket']} at {at:.4f}")
     return True
 
@@ -78,6 +87,7 @@ def selection(project,shot):
 def drive(data,actor,s,r,t):
     if data is None or actor not in data['actors']:return
     u=phase(data,t); p=data['actors'][actor]
+    if p.get('round_arms'):r['round_arms']=True
     if 'pivot' in p:
         apply_pivot(p['pivot'],r,s,u)
     if 'body' in p:
@@ -92,8 +102,13 @@ def drive(data,actor,s,r,t):
         if side+'_form' in p:s[side+'_hand']=sample(p[side+'_form'],u,True)[0]
         active=any(lo<=u<=hi for lo,hi in p.get(side+'_active',[[0,1]]))
         target=sample(p[side],u) if side in p and active else None
+        if side in p.get('arms',{}):
+            authored=drive_arm(r,side,p['arms'][side],u)
+            if authored is not None and active:target=authored
         for g in p.get('contacts',{}).get(side,[]):
-            if g['during'][0]<=u<=g['during'][1]:target=socket(data,g['piece'],g['socket'],u)
+            if g['during'][0]<=u<=g['during'][1]:
+                target=socket(data,g['piece'],g['socket'],u)
+                if g.get('grasp'):target=grip_wrist(r,side,target)
         if target is not None:position_hand(r,side,target)
     if 'look' in p:s['look']=sample(p['look'],u,True)[0]
     if 'mood' in p:s['mood']=sample(p['mood'],u,True)[0]
@@ -116,7 +131,7 @@ def foreground_arms(canvas,data,people,cast,t):
     if not data:return
     from .identity_art import CUT, articulated_arm
     from .gouache import arm as gouache_arm
-    from .puppets import elbow
+    from .puppets import arm_geometry, elbow
     u=phase(data,t)
     for actor,p in data['actors'].items():
         if actor not in people:continue
@@ -127,7 +142,7 @@ def foreground_arms(canvas,data,people,cast,t):
             if which not in ('near','far'):raise ValueError("invalid occlusion limb")
             near=which=='near'; up=r['upper']
             shoulder=up((r['bw']*(21 if near else -20)*CUT[identity['frame']][0],-170))
-            wrist=up(r[which]);j=elbow(shoulder,wrist,43,1 if near else -1)
+            wrist=up(r[which]);j=arm_geometry(r,s,which,shoulder,wrist,design) if which in r.get('_arm_frames',{}) else elbow(shoulder,wrist,43,1 if near else -1)
             fn=gouache_arm if design.get('art_style')=='gouache' else articulated_arm
             # Only the distal forearm and actual palm cross the object's edge.
             # Redrawing the sleeve/shoulder over a near foreground lid makes a
@@ -137,7 +152,7 @@ def foreground_arms(canvas,data,people,cast,t):
             wpos=r['P'](wrist);epos=r['P'](j);frac=float(p.get('front_depth',.32))
             if not .10<=frac<=1:raise ValueError('front_depth out of range')
             mid=(wpos[0]+(epos[0]-wpos[0])*frac,wpos[1]+(epos[1]-wpos[1])*frac)
-            wx,wy=canvas.p(wpos);mx,my=canvas.p(mid);rad=round(22*r['base']*canvas.scale)+2
+            wx,wy=canvas.p(wpos);mx,my=canvas.p(mid);rad=round((34 if which in r.get('_arm_frames',{}) else 22)*r['base']*canvas.scale)+2
             x0=int(min(wx,mx))-rad;y0=int(min(wy,my))-rad;x1=int(max(wx,mx))+rad+1;y1=int(max(wy,my))+rad+1
             if x1<=0 or y1<=0 or x0>=canvas.image.width or y0>=canvas.image.height:continue
             x0=max(x0,0);y0=max(y0,0);x1=min(x1,canvas.image.width);y1=min(y1,canvas.image.height)
@@ -147,10 +162,24 @@ def foreground_arms(canvas,data,people,cast,t):
             mask=Image.new('L',tile.size);md=ImageDraw.Draw(mask)
             wx-=x0;wy-=y0;mx-=x0;my-=y0
             # Palm mask surrounds the unchanged native art (including fingertips).
-            palm=18*r['base']*canvas.scale
-            md.ellipse((wx-palm,wy-palm,wx+palm,wy+palm),fill=255)
-            md.line((wx,wy,mx,my),fill=255,width=max(1,round(13*r['base']*canvas.scale)))
-            canvas.image.paste(tile,(x0,y0),mask)
+            if which in r.get('_arm_frames',{}):
+                # Do not reveal an arbitrary ball of shoulder/sleeve where a
+                # hand crosses a foreground prop. Composite only distal forearm
+                # from the SAME solved arm, and redraw real hand contours.
+                palm=5*r['base']*canvas.scale
+                md.ellipse((wx-palm,wy-palm,wx+palm,wy+palm),fill=255)
+                md.line((wx,wy,mx,my),fill=255,width=max(1,round(10*r['base']*canvas.scale)))
+                canvas.image.paste(tile,(x0,y0),mask)
+                from .hand_art import draw_hand
+                from .paper import tint
+                f=r['_arm_frames'][which]
+                skin=design['skin'] if near else tint(design['skin'],'#64424c',.15) if design.get('art_style')=='gouache' else tint(design['skin'],'#51404b',.16)
+                draw_hand(canvas,r,which,wrist,f['angle_deg'],f['closure'],f['point'],f['pinch'],f['roll'],skin,r['hand_scale'])
+            else:
+                palm=18*r['base']*canvas.scale
+                md.ellipse((wx-palm,wy-palm,wx+palm,wy+palm),fill=255)
+                md.line((wx,wy,mx,my),fill=255,width=max(1,round(13*r['base']*canvas.scale)))
+                canvas.image.paste(tile,(x0,y0),mask)
 
 def retime_phase(u,mapping):
     """Author phase -> measured audio phase (piecewise linear). No frame retiming."""
@@ -186,6 +215,12 @@ def validate_project(project, timeline, root):
             validate_score(data)
             for actor,p in data['actors'].items():
                 if actor not in project['cast']:raise ValueError('unknown performer '+actor)
+                if 'round_arms' in p and not isinstance(p['round_arms'],bool):
+                    raise ValueError('round_arms must be boolean')
+                if p.get('round_arms') and (not p.get('arms') or project['cast'][actor].get('art_style')!='gouache'):
+                    raise ValueError('round_arms requires native gouache authored arms')
+                if p.get('arms') and not project['cast'][actor].get('identity'):
+                    raise ValueError('authored arms require native identity art for '+actor)
                 for key,dim in (('near',2),('far',2),('body',2),('head',2)):
                     if key in p and len(sample(p[key],0))!=dim:raise ValueError(actor+'.'+key+' needs 2 values')
                 for key,enum in (('near_form',PALMS),('far_form',PALMS),('mood',EMOTE)):
@@ -212,6 +247,11 @@ def validate_project(project, timeline, root):
         times={sa+(sb-sa)*i/24 for i in range(25)}
         mapping=[(b,a) for a,b in data['clock']] if 'clock' in data else None
         for p in data['actors'].values():
+            for a in p.get('arms',{}).values():
+                for keys in a.values():
+                    for u,*_ in keys:
+                        at=data['start']+(data['end']-data['start'])*retime_phase(u,mapping)
+                        if sa<=at<=sb:times.add(at)
             for groups in p.get('contacts',{}).values():
                 for g in groups:
                     for u in g['during']:
@@ -224,8 +264,18 @@ def validate_project(project, timeline, root):
                 if actor not in shot['actors']:continue
                 s=actor_state(shot,actor,(t-sa)/(sb-sa))
                 r=rig(s,design,t,index_color(actor)%997,0.); drive(data,actor,s,r,t)
-                for side,groups in perf.get('contacts',{}).items():
-                    if not any(g['during'][0]<=u<=g['during'][1] for g in groups):continue
+                for side in set(perf.get('contacts',{}))|set(perf.get('arms',{})):
+                    groups=perf.get('contacts',{}).get(side,[])
+                    active=[g for g in groups if g['during'][0]-1e-10<=u<=g['during'][1]+1e-10]
+                    if not active and side not in perf.get('arms',{}):continue
+                    for g in active:
+                        if not g.get('grasp'):continue
+                        wristtrack=perf.get('arms',{}).get(side,{}).get('wrist')
+                        free=sample_curve(wristtrack,u) if wristtrack else sample(perf[side],u) if side in perf else None
+                        target=grip_wrist(r,side,socket(data,g['piece'],g['socket'],u))
+                        if min(abs(u-x) for x in g['during'])<1e-8 and u not in (0.,1.):
+                            if free is None or hypot(free[0]-target[0],free[1]-target[1])>1.5:
+                                raise ValueError(f'{shot["id"]} {actor}.{side}: material grip release/acquire discontinuity at {t:.3f}s')
                     bw=CUT[design['identity']['frame']][0] if design.get('identity') else 1.
                     shoulder=r['P'](r['upper']((r['bw']*(21 if side=='near' else -20)*bw,-170)))
                     wrist=hand(r,side);length=hypot((wrist[0]-shoulder[0])/r['base'],(wrist[1]-shoulder[1])/(r['bh']*r['base']))

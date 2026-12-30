@@ -166,6 +166,7 @@ def render_frame(project,shot,time_s,width,height,audio_level):
     # During a close hand-off both wrists meet a common world-space contact.
     for ident,initial in shot.get("items",{}).items():
         if ident not in art:raise ValueError(f"undefined prop: {ident}")
+        if acting and ident in acting["pieces"]:continue
         if "grip_mode" in initial and initial["grip_mode"]!="locked":
             raise ValueError("grip_mode must be locked or omitted")
         a,b,_=states(shot,"items",ident,u)

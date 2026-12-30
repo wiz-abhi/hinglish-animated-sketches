@@ -343,18 +343,51 @@ def shoes(c,d,r,shoe,side):
         ln([(-8,-3),(1,-2.7),(15,-3),(20,-4.8)],'#e2d3b2',2.5)
         ln([(2,-11.9),(6,-12.2)],accent,1.8);ln([(5,-10),(9,-10.5)],accent,1.7)
 
+def rounded_flesh(c,r,pts,radii,fill):
+    """Optional cutout-contour variant for authored elbows.
+
+    Union the true tapered segments with round joins, removing the old
+    sharp averaged-normal wedge at a deep bend. Keep wrist radius and
+    every bone/socket untouched. Local raster mask is already supersampled
+    by the stage renderer; outline once, so no seams appear between bends.
+    """
+    from PIL import ImageFilter
+    from .paper import INK as flesh_ink
+    radii=[q*(1.18 if i in (1,2) else 1.05 if i==0 else 1) for i,q in enumerate(radii)]
+    xy=[c.p(r['P'](p)) for p in pts]
+    pix_r=[q*r['base']*c.scale for q in radii]
+    margin=math.ceil(max(pix_r)+4*c.scale+3)
+    x0=max(0,math.floor(min(x for x,y in xy)-margin));y0=max(0,math.floor(min(y for x,y in xy)-margin))
+    x1=min(c.image.width,math.ceil(max(x for x,y in xy)+margin));y1=min(c.image.height,math.ceil(max(y for x,y in xy)+margin))
+    if x1<=x0 or y1<=y0:return
+    xy=[(x-x0,y-y0) for x,y in xy]
+    mask=Image.new('L',(x1-x0,y1-y0));dr=ImageDraw.Draw(mask)
+    for i,((x,y),(xx,yy)) in enumerate(zip(xy,xy[1:])):
+        dx,dy=xx-x,yy-y;length=math.hypot(dx,dy) or 1.;nx,ny=-dy/length,dx/length
+        a,b=pix_r[i:i+2]
+        dr.polygon([(x+nx*a,y+ny*a),(xx+nx*b,yy+ny*b),(xx-nx*b,yy-ny*b),(x-nx*a,y-ny*a)],fill=255)
+    for (x,y),q in zip(xy,pix_r):dr.ellipse((x-q,y-q,x+q,y+q),fill=255)
+    line=max(1,round(.85*r['base']*c.scale))
+    outline=mask.filter(ImageFilter.MaxFilter(2*line+1))
+    c.image.paste(flesh_ink,(x0,y0,x1,y1),outline)
+    c.image.paste(fill,(x0,y0,x1,y1),mask)
+
+
 def arm(c,d,s,r,which,front,shoulder,j,wrist):
     """Flesh and clothing plus a separate exposure of the finger drawing, all
     anchored to r[which]. Shoulder-to-hand contours follow bone lengths and bends."""
     from .identity_art import PALMS,CUT,tapered
-    j=arm_joint(shoulder,wrist,front,s.get("pose","rest"))
+    frame=r.get("_arm_frames",{}).get(which)
+    if frame is None:j=arm_joint(shoulder,wrist,front,s.get("pose","rest"))
+    else:j=frame["elbow"]
     X=r['P'];base=r['base'];ident=d['identity'];outfit=ident['outfit']
     width=CUT[ident['frame']][2]
     skin=d['skin'] if front else tint(d['skin'],'#64424c',.15);shirt=d['shirt'] if front else tint(d['shirt'],'#382d42',.18)
     def mix(a,b,k):return (a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k)
     def l(a,col,thick):c.l([X(q) for q in a],col,thick*base)
     mid=mix(j,wrist,.38)
-    tapered(c,r,(shoulder,j,mid,wrist),(7.7*width,5.7*width,5.8*width,3.6*width),skin)
+    flesh=rounded_flesh if r.get("round_arms") and which in r.get("_arm_frames",{}) else tapered
+    flesh(c,r,(shoulder,j,mid,wrist),(7.7*width,5.7*width,5.8*width,3.6*width),skin)
     dx,dy=j[0]-shoulder[0],j[1]-shoulder[1];length=math.hypot(dx,dy) or 1;nx,ny=-dy/length,dx/length
     def transverse(pt,k):return (pt[0]+nx*k,pt[1]+ny*k)
     sleeve=.44 if outfit=='sari' else .55 if outfit=='kurta' else .67 if outfit=='jacket' else .55
@@ -386,6 +419,10 @@ def arm(c,d,s,r,which,front,shoulder,j,wrist):
         wristline(.81,'#805344',3);wristline(.82,'#f9cb64',1.9);wristline(.89,d['accent'],2)
     elif outfit=='kurta':wristline(.85,tint(d['pants'],'#2c2631',.2),3)
     wristline(.29,tint(skin,'#824e4b',.34),.8)
+    if frame is not None:
+        from .hand_art import draw_hand
+        draw_hand(c,r,which,wrist,frame['angle_deg'],frame['closure'],frame['point'],frame['pinch'],frame['roll'],skin,1.42*min(1.08,width))
+        return
     form=s.get(which+'_hand') or {'offer':'open','present':'open','reach':'pinch','point':'point','heft':'grip','guard':'grip','proud':'grip','scoop':'pinch','scoop-far':'pinch','recoil':'stop','shrug':'open','think':'grip'}.get(s.get('pose'),'relaxed')
     if which=='far' and not s.get('far_hand') and s.get('pose') in ('point','offer','present','reach','think'):form='relaxed'
     if form not in PALMS:raise ValueError('unknown hand silhouette '+str(form))

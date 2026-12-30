@@ -341,6 +341,12 @@ def articulated_arm(c,design,s,r,which,front,shoulder,j,wrist):
     c.l([P((ca[0]+nx*cuff_width*.85,ca[1]+ny*cuff_width*.85)),P((ca[0]-nx*cuff_width*.85,ca[1]-ny*cuff_width*.85))],tint(shirt,"#f9d7ac",.31),1.3*base)
     # Authored hand intent overrides pose default. Rotate loose/lowered hands
     # with forearm; offered palms stay readable in world space. Wrist is still pivot.
+    frame=r.get("_arm_frames",{}).get(which)
+    if frame is not None:
+        from .hand_art import draw_hand
+        factor=1.15*(1.11 if p["age"]=="child" else 1.)*min(1.13,thickness)
+        draw_hand(c,r,which,wrist,frame['angle_deg'],frame['closure'],frame['point'],frame['pinch'],frame['roll'],skin,factor)
+        return
     form=s.get(which+"_hand") or {"offer":"open","present":"open","reach":"pinch","point":"point","heft":"grip","guard":"grip","proud":"grip","scoop":"pinch","scoop-far":"pinch","recoil":"stop","shrug":"open","think":"grip"}.get(s.get("pose"),"relaxed")
     if form not in PALMS:raise ValueError("unknown hand silhouette "+str(form))
     if which=="far" and not s.get("far_hand") and s.get("pose") in ("point","offer","present","reach","think"):form="relaxed"

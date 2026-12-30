@@ -52,7 +52,13 @@ def rig(s,design,t,seed,level):
     def upper(xy):
         a,b=xy
         return (a+lean,b+crouch+breath)
-    return dict(P=P,base=base,bw=bw,sign=sign,near=near,far=far,lean=lean,crouch=crouch,
+    hand_scale=None
+    if design.get('identity') is not None:
+        from .identity_art import CUT
+        width=CUT[design['identity']['frame']][2]
+        if design.get('art_style')=='gouache':hand_scale=1.42*min(1.08,width)
+        else:hand_scale=1.15*(1.11 if design['identity']['age']=='child' else 1.)*min(1.13,width*(1.07 if design['identity']['age']=='child' else 1.))
+    return dict(P=P,base=base,bw=bw,sign=sign,near=near,far=far,lean=lean,crouch=crouch,hand_scale=hand_scale,
                 world_x=x, world_y=y, bh=bh, feet=feet, upper=upper,head=(lean*1.28+2,-220+crouch+breath+nod))
 def hand(r,side="near"):
     return r["P"](r["upper"](r["near"] if side!="far" else r["far"]))
@@ -63,6 +69,17 @@ def position_hand(r,side,world,weight=1.):
     local=((world[0]-p[0])/(r["base"]*r["sign"]),
            (world[1]-p[1])/(r["base"]*r["bh"]))
     r[side]=between(r[side],local,weight)
+
+def arm_geometry(r,s,side,shoulder,wrist,design):
+    """Same joint in main pass and foreground repaint, including legacy art."""
+    from .arm_motion import arm_joint as authored_joint
+    j=elbow(shoulder,wrist,43,1 if side=='near' else -1)
+    if side in r.get('_arm_frames',{}):
+        return authored_joint(r,s,side,shoulder,wrist,j)
+    if design.get('identity') is not None and design.get('art_style')=='gouache':
+        from .gouache import arm_joint
+        return arm_joint(shoulder,wrist,side=='near',s.get('pose','rest'))
+    return j
 
 def draw(c,design,s,r,t,seed,level):
     P,up,base,bw=r["P"],r["upper"],r["base"],r["bw"]
@@ -132,7 +149,7 @@ def draw(c,design,s,r,t,seed,level):
             shoulder_width=CUT[identity["frame"]][0]
         shoulder=up((bw*(21 if front else -20)*shoulder_width,-170))
         wrist=up(r[which])
-        j=elbow(shoulder,wrist,43,-1 if side<0 else 1)
+        j=arm_geometry(r,s,which,shoulder,wrist,design)
         if identity is not None and design.get("art_style")=="gouache":
             from . import gouache
             gouache.arm(c,design,s,r,which,front,shoulder,j,wrist)
