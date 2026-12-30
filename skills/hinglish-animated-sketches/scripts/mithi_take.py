@@ -5,7 +5,7 @@ references/mithi-whole-take.md. No remote inference, sentence splitting, time
 stretching or waveform concatenation. CLI tests the full performance as one
 model input. G2P uses eSpeak only for phoneme labels, never for waveform audio.
 """
-import argparse, ctypes as C, hashlib, json, os, sys, tempfile, types, wave, zipfile
+import argparse, ctypes as C, hashlib, json, os, re, sys, tempfile, types, wave, zipfile
 from collections import deque
 from pathlib import Path
 
@@ -15,6 +15,11 @@ MODEL_REV = "7daa03162a35644293950c8db367d9690e9552ee"
 
 def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def clean_g2p_parts(parts):
+    """Remove eSpeak language-switch annotations, retaining IPA and punctuation."""
+    return re.sub(r"\([^)]*\)", "", " ".join(parts))
 
 
 def prepare_text(model, text, cache):
@@ -47,7 +52,7 @@ def prepare_text(model, text, cache):
             phonemes=abi.espeak_TextToPhonemes(C.byref(p),1,0x82 | ord("^") << 8)
             if phonemes:out.append(phonemes.decode().strip())
             if p.value == old:raise ValueError("G2P made no progress")
-        return re.sub(r"\([^)]*\)", "", " ".join(out))
+        return clean_g2p_parts(out)
     bridge=types.ModuleType("mithi_js");bridge.phonemize=g2p
     sys.modules["mithi_js"]=bridge
     from mithi_tts import web, frontend
