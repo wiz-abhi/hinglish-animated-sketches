@@ -234,6 +234,8 @@ def load_project(folder, allow_estimated=False, strict=False):
         timeline.append(dict(shot,start=a,end=b));last=b
     need(abs(last-dur)<=0.001,"last shot must end at the actual WAV duration (within 1 ms)")
     timeline[-1]["end"]=dur
+    from renderer.performance import validate_project as validate_acting
+    validate_acting(p,timeline,root)
     speech=cues.get("speech",[]);need(isinstance(speech,list),"speech must be a list")
     captions=[];last=0.0
     for i, seg in enumerate(speech):

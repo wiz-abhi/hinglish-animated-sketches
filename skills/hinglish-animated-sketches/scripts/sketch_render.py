@@ -15,6 +15,7 @@ from renderer.paper import Canvas, W, H, INK, draw_plate, lerp, smooth
 from renderer.puppets import rig, hand, draw, position_hand
 from renderer.props import draw_prop
 from renderer.locomotion import apply_track
+from renderer import performance
 
 def number(value,label):
     out=float(value)
@@ -158,6 +159,8 @@ def render_frame(project,shot,time_s,width,height,audio_level):
         level=max(0.,min(1.,number(audio_level,"audio_level"))) if shot.get("speaker")==ident else 0.
         rr=rig(s,cast[ident],t,seed,level)
         rigs[ident]=rr;people[ident]=(s,rr,seed,level)
+    acting=performance.selection(project,shot)
+    for ident,(s,rr,_,_) in people.items(): performance.drive(acting,ident,s,rr,t)
     art=project.get("props",{})
     # Constraint pass: a loaded tote cannot pass through its owner's floor.
     # During a close hand-off both wrists meet a common world-space contact.
@@ -227,6 +230,11 @@ def render_frame(project,shot,time_s,width,height,audio_level):
         if ident not in art:raise ValueError(f"undefined prop: {ident}")
         a,b,f=states(shot,"items",ident,u)
         if not a.get("visible",True):continue
+        authored=performance.place(acting,ident,t,art[ident])
+        if authored is not None:
+            visible,pos,appearance=authored
+            if visible: objects.append((a,pos,appearance,0.,number(a.get("scale",1),"item.scale")))
+            continue
         p,q=coords(a,rigs),coords(b,rigs)
         # Locked props stay in a material hand at every frame. The ownership key,
         # not interpolation between the two hand positions, effects the transfer.
@@ -252,6 +260,7 @@ def render_frame(project,shot,time_s,width,height,audio_level):
         draw(cv,design,s,rr,t,seed,level)
     for o in objects:
         if o[0].get("layer")!="back":paint(o)
+    performance.foreground_arms(cv,acting,people,cast,t)
     if sets.get("foreground"):
         if not project.get("_project_dir"): raise ValueError("project directory required for foreground")
         fg=source_rgba(resolve_asset(str(project["_project_dir"]),sets["foreground"]))

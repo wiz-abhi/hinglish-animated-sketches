@@ -46,28 +46,32 @@ Open the MP4 locally. The SRT is an optional, **separate** caption file. Omit `-
 
 **Install the skill into a coding agent** if you want help writing or directing. Copy this **whole folder** into your project's `.agents/skills/hinglish-animated-sketches/` for Codex. For this experimental build, use the extracted candidate folder; the restored default GitHub branch is not the candidate. Start a new session. For another SKILL.md-compatible agent use its skill directory; it needs permission to run local commands to render. This installation is separate from the Python and FFmpeg setup above.
 
-Pick **one** entry:
+Pick **one** entry (fresh output filenames; the command will not overwrite your work):
 
-| You have | Initialize | What happens |
+| What you bring | Run in the skill folder | What happens |
 |---|---|---|
-| A UTF-8 script | `python scripts/sketch.py init projects/my-scene --script my-dialogue.txt` | Copies the script byte-for-byte. Retain your lines unless you request a rewrite. |
-| An idea | `python scripts/sketch.py init projects/my-scene --topic "The flatmate who weighs leftovers"` | Creates a writing brief and an empty `script.txt`. A host agent or human writes the actual words, not the CLI. |
+| Your own UTF-8 dialogue | `python scripts/sketch.py story brief --script my-dialogue.txt --out writer-brief.json` | The host works from your source. Carry `--source my-dialogue.txt` through `story script` and `story compile` to reject omitted, reordered or invented spoken text. |
+| Only a premise | `python scripts/sketch.py story brief --topic "One family tries to share a single charger" --out writer-brief.json` | A host writer uses the brief to compare reversals and author a new `story-v1` plan. The command alone does not write a script. |
 
-Try this prompt after installation (substitute your project path):
+In the agent that has the skill, try: **“Use $hinglish-animated-sketches. Make an original one-minute Hindi/Hinglish comedy about everyone claiming the same charger; keep it private and deliver the take, editable project and MP4.”** Or: **“Use my dialogue file verbatim, local stock narration, and draw the joke through action. Show the short payoff proof before calling the result finished.”** A skill-enabled host conducts the steps below. You do not have to design a timeline just to give it a topic.
 
-> Use $hinglish-animated-sketches on projects/my-scene. If I supplied dialogue, preserve it; if I supplied only a topic, pitch three different reversals, pick the strongest and draft the original scene. Keep the character's argument connected instead of announcing scenery. Put only the spoken words in script.txt. Direct a physical payoff the viewer can read with sound off. After I approve the continuous voice performance, animate its measured beats, render a short proof, and show me what still doesn't read. Don't publish.
-
-**Finish that new project:**
-
-1. **Lock the words and voice.** Record or import one natural, continuous performance from beginning to end. Keep acting notes and speaker labels out of TTS input. Save a mono/stereo integer PCM WAV (8–192 kHz). If you have a take:
+1. Have the host write `plan.json` following the [story compiler](references/studio-story.md), with concrete wants, original cast, stage locations, shot choices and material actions. Test a punchline with the [cold-read procedure](references/earned-reveals.md). For a quick editable plan example see [story workshop](examples/story-workshop/README.md).
+2. Run `python scripts/sketch.py story script plan.json --out spoken.txt` (append `--source my-dialogue.txt` in supplied-script mode). Generate or record the entire performance *before setting shot lengths*. Importing a recording is local and needs no account:
    ```sh
-   python scripts/sketch_audio.py narrate --script projects/my-scene/script.txt --input-wav my-performance.wav --out projects/my-scene/narration.wav
-   python scripts/sketch_audio.py inspect projects/my-scene/narration.wav
+   python scripts/sketch_audio.py narrate --script spoken.txt --input-wav my-performance.wav --out narration.wav
+   python scripts/sketch_audio.py inspect narration.wav
    ```
-   The import copies bytes; it doesn't generate new speech, time-stretch words, or certify that audio matches the text. Audition at normal speed before picture work. For optional local draft speech, see [voice providers](references/voice-providers.md); BYO stays the default. No API key is supplied. A provider receiving one full-script submission can still split it internally.
-2. **Stage, don't just transcribe.** Replace the scaffold's counter handoff in `project.json` with your cast, set, props, shots and acting keys. The sample shows optional custom artwork and how to maintain hand/prop ownership. A new scene does *not* automatically get unique art or convincing acting. Design the listener's eyeline and change of weight; draw an extra pose or prop variant if the generic rig hides the consequence.
-3. **Time the shots against that exact WAV.** If you keep the one-shot scaffold, `python scripts/sketch.py cue-sheet projects/my-scene --source manual-listen` creates a cue file from the WAV boundaries. For more shots, give the *actual* start of each shot after the first, e.g. `--at reaction=3.75` **only if** that is a real observed cue and `reaction` is your authored shot ID. In the resulting `cues.json`, add measured `speech` spans with speaker, text, start and end. Without these, the renderer can't assign a speaking mouth or produce captions. Guessing? Use `--source estimate` and pass `--allow-estimated` to both `check` and `render` only for a labeled workprint. Never relabel estimates merely to pass a check. Changing the WAV invalidates the timeline; re-listen and re-time before re-locking.
-4. **Render and review.** A final `check PROJECT --strict` additionally requires a matching script hash, reviewed (not estimated) timing metadata and at least one speech cue; this does not certify listening or lip accuracy. Run the two sample commands with `projects/my-scene` and fresh output names. Watch silently at phone size: who wants what, who touches which object, and what visibly changes? Then listen, watch in sync, and compare adjacent frames around the hardest moment. An envelope-driven mouth is not phoneme-accurate lip sync. Keep the better cut rather than adopting a revision just because it is newer. [Independent review](references/independent-review.md) explains what can and cannot be scored.
+   Listen at normal speed. For the tested optional [whole-take Mithi CPU adapter](references/mithi-whole-take.md), use the pinned local-only recipe and keep the free import fallback. For alternatives see [voice choices](references/voice-providers.md); import of a WAV checks its container, not its words or comic performance.
+3. The host can generate a [persistent illustrated cast](examples/ink-workshop/README.md), use [original registered stage art](references/painted-stage.md) and author a [continuous-core physical action](examples/physical-workshop/README.md). The default set and idle avatar are diagnostic. Pick listener coverage before cutting to the speaker; prove a prop moving through reach, contact, release and retained state. A single character sheet or color swap does not pass the output test.
+4. Collect actual master-relative turn intervals in `timing.json` as in the [compiler reference](references/studio-story.md). Use `python scripts/sketch.py story compile plan.json --audio narration.wav --timing timing.json --out my-episode` (and `--source` when applicable). `check --strict` tests hashes and timing consistency, **not** whether the submitted anchors are perceptually accurate.
+5. Render and revise the editable project:
+   ```sh
+   python scripts/sketch.py check my-episode --strict
+   python scripts/sketch.py render my-episode --strict --cache-dir my-episode/.shot-cache --out renders/cut-01.mp4 --srt renders/cut-01.srt
+   ```
+   [Blind playback and inspection](references/playback-audit.md) separates the muted action, audio-only delivery and final synchronized export. Capture the first unaided reading before showing the intended joke. If the result cannot sustain the required quality, share an explicitly labelled workprint and the strongest previous cut rather than claiming a perfect score.
+
+**Optional manual scaffold:** `scripts/sketch.py init` still works for people who want a blank-ish editable counter scene or a technical silent-action test. It is not the recommended premise-to-film route and will never independently generate a story.
 
 To calibrate against your own lawful reference, privately study the **function** of a comparable moment (hesitation, contact, reaction) in motion and its relation to spoken thought. Do not ship the reference, trace a character, transplant the gag or imitate an identifiable voice. The [evidence and performance notes](references/reference-to-performance.md) are enough to start without access to any private files.
 

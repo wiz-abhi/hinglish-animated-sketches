@@ -1,0 +1,56 @@
+{
+  "adult": {
+    "skin": "#bb7956",
+    "hair": "#3c3543",
+    "shirt": "#93465e",
+    "pants": "#523d53",
+    "accent": "#e3a847",
+    "art_style": "gouache",
+    "identity": {
+      "schema": 1,
+      "age": "elder",
+      "height_cm": 155,
+      "jaw": "round",
+      "haircut": "bun",
+      "outfit": "sari",
+      "frame": "pear",
+      "accessory": "studs"
+    }
+  },
+  "kid": {
+    "skin": "#b57a56",
+    "hair": "#332e33",
+    "shirt": "#257472",
+    "pants": "#344456",
+    "accent": "#efb24a",
+    "art_style": "gouache",
+    "identity": {
+      "schema": 1,
+      "age": "teen",
+      "height_cm": 160,
+      "jaw": "heart",
+      "haircut": "quiff",
+      "outfit": "jacket",
+      "frame": "lanky",
+      "accessory": "none"
+    }
+  },
+  "aunt": {
+    "skin": "#93614e",
+    "hair": "#3c2f36",
+    "shirt": "#bb5841",
+    "pants": "#41435d",
+    "accent": "#a9c5c2",
+    "art_style": "gouache",
+    "identity": {
+      "schema": 1,
+      "age": "adult",
+      "height_cm": 170,
+      "jaw": "square",
+      "haircut": "coils",
+      "outfit": "kurta",
+      "frame": "broad",
+      "accessory": "glasses"
+    }
+  }
+}

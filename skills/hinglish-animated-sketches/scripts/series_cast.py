@@ -34,7 +34,7 @@ def make_series(brief):
     records={}
     for row in rows:
         if not isinstance(row,dict):raise ValueError("each character must be an object")
-        unknown=set(row)-set((*META,"id","age","height_cm",*OPTIONS,*COLORS,"relationships","face_plates"))
+        unknown=set(row)-set((*META,"id","age","height_cm",*OPTIONS,*COLORS,"relationships","face_plates","art_style"))
         if unknown:raise ValueError("unsupported character field: "+", ".join(sorted(unknown)))
         who=check_id(row.get("id"))
         if who in records:raise ValueError("duplicate character: "+who)
@@ -54,6 +54,9 @@ def make_series(brief):
         d={key:row.get(key,col) for key,col in zip(COLORS,palette)}
         for v in d.values():
             if not isinstance(v,str) or not re.fullmatch(r"#[\da-fA-F]{6}",v):raise ValueError("colors must be #RRGGBB")
+        if "art_style" in row:
+            if row["art_style"] not in ("ink","gouache"):raise ValueError("art_style must be ink or gouache")
+            d["art_style"]=row["art_style"]
         if "face_plates" in row:
             validate_specs(row["face_plates"]);d["face_plates"]=copy.deepcopy(row["face_plates"])
         records[who]={**{k:row.get(k,"") for k in META},"relationships":dict(rel),"design":{**d,"identity":ident}}
@@ -70,6 +73,7 @@ def series_cast(doc):
         check_id(who);d=entry["design"];art.validate_identity(d["identity"])
         for key in COLORS:
             if not isinstance(d.get(key),str) or not re.fullmatch(r"#[\da-fA-F]{6}",d[key]):raise ValueError("invalid "+key)
+        if d.get("art_style","ink") not in ("ink","gouache"):raise ValueError("unknown art_style")
         if "face_plates" in d:validate_specs(d["face_plates"])
         output[who]=copy.deepcopy(d)
     return output

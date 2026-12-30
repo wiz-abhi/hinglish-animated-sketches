@@ -1,0 +1,90 @@
+{
+  "schema": "series-cast/1",
+  "series_id": "doorway-couriers",
+  "characters": {
+    "adult": {
+      "name": "Manju",
+      "description": "Short, solid, deliberate. Warm cheeks, silver-threaded bun, cranberry sari with a dry marigold border.",
+      "personality": "Frugal, proud of feeding people; secretly annoyed her gift has become an invoice.",
+      "voice_id": "actor-one",
+      "relationships": {
+        "kid": "son",
+        "aunt": "neighbor"
+      },
+      "design": {
+        "skin": "#bb7956",
+        "hair": "#3c3543",
+        "shirt": "#93465e",
+        "pants": "#523d53",
+        "accent": "#e3a847",
+        "art_style": "gouache",
+        "identity": {
+          "schema": 1,
+          "age": "elder",
+          "height_cm": 155,
+          "jaw": "round",
+          "haircut": "bun",
+          "outfit": "sari",
+          "frame": "pear",
+          "accessory": "studs"
+        }
+      }
+    },
+    "kid": {
+      "name": "Sonu",
+      "description": "Lean, long-faced teenager. His hair falls forward like a wave; faded denim jacket, cream striped T-shirt and yellow enamel pin.",
+      "personality": "Tries to stay polite, then sees a useful loophole.",
+      "voice_id": "actor-two",
+      "relationships": {
+        "adult": "mother",
+        "aunt": "neighbor"
+      },
+      "design": {
+        "skin": "#b57a56",
+        "hair": "#332e33",
+        "shirt": "#257472",
+        "pants": "#344456",
+        "accent": "#efb24a",
+        "art_style": "gouache",
+        "identity": {
+          "schema": 1,
+          "age": "teen",
+          "height_cm": 160,
+          "jaw": "heart",
+          "haircut": "quiff",
+          "outfit": "jacket",
+          "frame": "lanky",
+          "accessory": "none"
+        }
+      }
+    },
+    "aunt": {
+      "name": "Shalini",
+      "description": "Tall neighbor, strong square jaw and a crown of coils. Rust coat-kurta, indigo embroidery; small blue reading glasses.",
+      "personality": "Likes a fair exchange, but outdoing her neighbor is fun.",
+      "voice_id": "actor-three",
+      "relationships": {
+        "adult": "neighbor",
+        "kid": "neighbor's son"
+      },
+      "design": {
+        "skin": "#93614e",
+        "hair": "#3c2f36",
+        "shirt": "#bb5841",
+        "pants": "#41435d",
+        "accent": "#a9c5c2",
+        "art_style": "gouache",
+        "identity": {
+          "schema": 1,
+          "age": "adult",
+          "height_cm": 170,
+          "jaw": "square",
+          "haircut": "coils",
+          "outfit": "kurta",
+          "frame": "broad",
+          "accessory": "glasses"
+        }
+      }
+    }
+  }
+}

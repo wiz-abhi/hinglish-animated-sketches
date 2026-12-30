@@ -79,7 +79,10 @@ def draw(c,design,s,r,t,seed,level):
     lean,cr=r["lean"],r["crouch"]
     foot_y=P((0,0))[1];foot_x=P((0,0))[0]
     # Localized contact shadow and flat shoe soles stay put when torso moves.
-    c.el(foot_x,foot_y+2*base,47*base,6*base,"#826e68")
+    if design.get("art_style")=="gouache" and design.get("identity"):
+        from . import gouache
+        gouache.contact_shadow(c,r)
+    else:c.el(foot_x,foot_y+2*base,47*base,6*base,"#826e68")
     for side in (-1,1):
         hip=(bw*15*side,-102+cr);knee=(20*side+(5 if side>0 else -5)-cr*.55,-51+cr*.4)
         ankle=(23*side,-10)
@@ -90,10 +93,16 @@ def draw(c,design,s,r,t,seed,level):
             # Smoothly enter IK from the original rest geometry; endpoints match holds.
             height=r["bh"]
             ik=elbow((hip[0]/height,hip[1]),(ankle[0]/height,ankle[1]),51,-1)
-            ftravel=s["_travel"][2]*s["_travel"][1]/base
-            remaining=(1-s["_travel"][2])*s["_travel"][1]/base
-            mix=min(1., ftravel/14,remaining/14)
+            if "_pivot_ik" in r:
+                mix=r["_pivot_ik"]
+            else:
+                ftravel=s["_travel"][2]*s["_travel"][1]/base
+                remaining=(1-s["_travel"][2])*s["_travel"][1]/base
+                mix=min(1., ftravel/14,remaining/14)
             knee=between(knee,(ik[0]*height,ik[1]),mix*mix*(3-2*mix))
+        if r.get("seat_legs",0):
+            from .performance import seated_knee
+            knee=seated_knee(r,hip,ankle,knee)
         def shoe(xy):
             if foot:return foot.point(*xy)
             return (ankle[0]+xy[0],xy[1])
@@ -105,8 +114,15 @@ def draw(c,design,s,r,t,seed,level):
             tapered(c,r,(hip,knee,calf,ankle),(12.5*thick,8.9*thick,8.3*thick,6.0*thick),trouser)
         else:tube([hip,knee,ankle],trouser,17)
         line([(knee[0]-4,knee[1]-1),(knee[0]+3,knee[1]+1)],tint(pants,"#fbdbc5",.25),1)
-        polygon([shoe(pt) for pt in [(-9,-14),(8,-14),(18,-8),(20,-3),(18,0),(-10,0)]],"#38333d")
-        line([shoe((-8,-3)),shoe((15,-3))],"#bbab98",2)
+        if design.get("art_style")=="gouache" and design.get("identity"):
+            from . import gouache
+            gouache.shoes(c,design,r,shoe,side)
+        else:
+            polygon([shoe(pt) for pt in [(-9,-14),(8,-14),(18,-8),(20,-3),(18,0),(-10,0)]],"#38333d")
+            line([shoe((-8,-3)),shoe((15,-3))],"#bbab98",2)
+    if design.get("art_style")=="gouache" and design.get("identity"):
+        from . import gouache
+        gouache.dress_skirt(c,design,r)
     def arm(which,front=False):
         side=1 if which=="near" else -1
         identity=design.get("identity")
@@ -117,6 +133,10 @@ def draw(c,design,s,r,t,seed,level):
         shoulder=up((bw*(21 if front else -20)*shoulder_width,-170))
         wrist=up(r[which])
         j=elbow(shoulder,wrist,43,-1 if side<0 else 1)
+        if identity is not None and design.get("art_style")=="gouache":
+            from . import gouache
+            gouache.arm(c,design,s,r,which,front,shoulder,j,wrist)
+            return
         if identity is not None:
             from .identity_art import articulated_arm
             articulated_arm(c,design,s,r,which,front,shoulder,j,wrist)
@@ -133,9 +153,15 @@ def draw(c,design,s,r,t,seed,level):
     arm("far")
     if design.get("identity") is not None:
         from .identity_art import bodice,wardrobe,draw_head
-        bodice(c,design,r)
-        wardrobe(c,design,s,r)
-        draw_head(c,design,s,r,t,seed,level)
+        if design.get("art_style")=="gouache":
+            from . import gouache
+            gouache.wardrobe(c,design,s,r)
+            if design.get("face_plates"):draw_head(c,design,s,r,t,seed,level)
+            else:gouache.head(c,design,s,r,t,seed,level)
+        else:
+            bodice(c,design,r)
+            wardrobe(c,design,s,r)
+            draw_head(c,design,s,r,t,seed,level)
         arm("near",True)
         return
     # Waist shape differs for build; shoulder/pelvis tilt follows physical effort.

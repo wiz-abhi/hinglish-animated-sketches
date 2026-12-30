@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "model_revision": "7daa03162a35644293950c8db367d9690e9552ee",
+  "assets": [
+    {
+      "file": "bert.onnx",
+      "url": "https://huggingface.co/Oomni/mithi-v1-edge/resolve/7daa03162a35644293950c8db367d9690e9552ee/onnx/bert.onnx.gz",
+      "compressed": true,
+      "download_bytes": 10513200,
+      "installed_bytes": 12247666,
+      "sha256": "5b62cd0b3a2d211e6d5a47e8febca67c008fdf0bebeb2b99e7ac42de9a232085"
+    },
+    {
+      "file": "decoder.onnx",
+      "url": "https://huggingface.co/Oomni/mithi-v1-edge/resolve/7daa03162a35644293950c8db367d9690e9552ee/onnx/decoder.onnx.gz",
+      "compressed": true,
+      "download_bytes": 17829547,
+      "installed_bytes": 20046176,
+      "sha256": "a32d9722bfc590b0f59f7f2d32eb9efb07293e517de8ca0474d809339ef01b0e"
+    },
+    {
+      "file": "depth.bin",
+      "url": "https://huggingface.co/Oomni/mithi-v1-edge/resolve/7daa03162a35644293950c8db367d9690e9552ee/onnx/depth.bin.gz",
+      "compressed": true,
+      "download_bytes": 1032156,
+      "installed_bytes": 1120708,
+      "sha256": "6032e9f7c04a56c6a034384ed2d19fc9ca728c43967016c311a8ad70ce2113bf"
+    },
+    {
+      "file": "depth.json",
+      "url": "https://huggingface.co/Oomni/mithi-v1-edge/resolve/7daa03162a35644293950c8db367d9690e9552ee/onnx/depth.json",
+      "compressed": false,
+      "download_bytes": 8616,
+      "installed_bytes": 8616,
+      "sha256": "c60daf21acbe9c3ba2f6fa6288d1aa763eaf82354e6dcec79a4a0f21afbee4ca"
+    },
+    {
+      "file": "mithi.json",
+      "url": "https://huggingface.co/Oomni/mithi-v1-edge/resolve/7daa03162a35644293950c8db367d9690e9552ee/onnx/mithi.json",
+      "compressed": false,
+      "download_bytes": 832,
+      "installed_bytes": 832,
+      "sha256": "912c4e690a6c85e68ac2ccc934e282e7162a373ee765707f6618cd39dd76f276"
+    },
+    {
+      "file": "old2new.npy",
+      "url": "https://huggingface.co/Oomni/mithi-v1-edge/resolve/7daa03162a35644293950c8db367d9690e9552ee/onnx/old2new.npy.gz",
+      "compressed": true,
+      "download_bytes": 247546,
+      "installed_bytes": 1600128,
+      "sha256": "5aafbba764e27ff63fad04dbb5a297cc00fb01cb63b29a0efcd4a532a8d3aa54"
+    },
+    {
+      "file": "reader.onnx",
+      "url": "https://huggingface.co/Oomni/mithi-v1-edge/resolve/7daa03162a35644293950c8db367d9690e9552ee/onnx/reader.onnx.gz",
+      "compressed": true,
+      "download_bytes": 2474726,
+      "installed_bytes": 2731825,
+      "sha256": "74b3faf4d586660462c4474cbb6ff578ea1ee07b42e57f14c3b00677c8405f7f"
+    },
+    {
+      "file": "spiece.model",
+      "url": "https://huggingface.co/Oomni/mithi-v1-edge/resolve/7daa03162a35644293950c8db367d9690e9552ee/onnx/spiece.model.gz",
+      "compressed": true,
+      "download_bytes": 2238533,
+      "installed_bytes": 5646064,
+      "sha256": "3a1173c2b6e144a02c001e289a05b5dbefddf247c50d4dcf42633158b2968fcb"
+    },
+    {
+      "file": "voices.json",
+      "url": "https://huggingface.co/Oomni/mithi-v1-edge/resolve/7daa03162a35644293950c8db367d9690e9552ee/onnx/voices.json",
+      "compressed": false,
+      "download_bytes": 26751,
+      "installed_bytes": 26751,
+      "sha256": "9511b76a336483848a0ea1964c8d02610f685805b3b0edf27eac398690812c08"
+    },
+    {
+      "file": "writer_kv.onnx",
+      "url": "https://huggingface.co/Oomni/mithi-v1-edge/resolve/7daa03162a35644293950c8db367d9690e9552ee/onnx/writer_kv.onnx.gz",
+      "compressed": true,
+      "download_bytes": 2824544,
+      "installed_bytes": 3123826,
+      "sha256": "b6381fee1ba6b6239c5662cca14931a59ec78702435248ecc3938b4f3a2db613"
+    },
+    {
+      "file": "writer_mem.onnx",
+      "url": "https://huggingface.co/Oomni/mithi-v1-edge/resolve/7daa03162a35644293950c8db367d9690e9552ee/onnx/writer_mem.onnx.gz",
+      "compressed": true,
+      "download_bytes": 384181,
+      "installed_bytes": 414079,
+      "sha256": "66631946cd858df2f10133b32bdc43e8591a20e0b9c5b7e773f246f3d1248cd9"
+    },
+    {
+      "file": "LICENSE",
+      "url": "https://huggingface.co/Oomni/mithi-v1-edge/resolve/7daa03162a35644293950c8db367d9690e9552ee/LICENSE",
+      "compressed": false,
+      "download_bytes": 11357,
+      "installed_bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "file": "front.zip",
+      "url": "https://huggingface.co/spaces/Oomni/mithi-v1-edge-demo/resolve/dcdf741ae787846167245e7b6e78cc39735f689f/mithi_py.zip",
+      "compressed": false,
+      "download_bytes": 135234,
+      "installed_bytes": 135234,
+      "sha256": "31372ac7e714a9acc65cc2401cef6da96f0e8f8e78371bb41637c65e4479ef1b"
+    }
+  ]
+}

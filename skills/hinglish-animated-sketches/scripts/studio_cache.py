@@ -52,6 +52,11 @@ def asset_dependencies(root, designs):
         if not isinstance(plates, dict) or not all(isinstance(v, dict) for v in plates.values()):
             raise ValueError("face_plates must map views to image definitions")
         names.extend(plate.get("image") for plate in plates.values())
+        # Action clips can expose a different drawing without changing the prop ID.
+        variants=entry.get("variants",{})
+        if not isinstance(variants,dict) or not all(isinstance(v,str) for v in variants.values()):
+            raise ValueError("prop variants must map state names to relative image paths")
+        names.extend(variants.values())
         for name in names:
             if name is None or name in result:
                 continue
@@ -74,8 +79,14 @@ def shot_key(project, shot, speech, levels, frame_start, frame_end, width, heigh
     for i in range(frame_start, frame_end):
         frame_levels.update(struct.pack("!d", float(levels[i])))
     common = {k:v for k,v in project.items()
-              if k not in ("id","title","shots","cast","sets","props","audio","script","cues","_project_dir")
+              if k not in ("id","title","shots","cast","sets","props","audio","script","cues","performances","_project_dir")
               and not k.startswith("_")}
+    if "performance" in shot:
+        ref=shot["performance"]
+        performances=project.get("performances",{})
+        if ref not in performances:
+            raise ValueError(f"unresolved performance: {ref}")
+        common["performance"] = performances[ref]
     assets = asset_dependencies(Path(project.get("_project_dir", ".")).resolve(), design)
     return hashlib.sha256(canonical([fp, common, width, height, frame_start, frame_end,
                                      shot, cast, props, sets, masks, frame_levels.hexdigest(),

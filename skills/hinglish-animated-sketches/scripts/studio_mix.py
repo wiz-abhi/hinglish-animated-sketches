@@ -60,9 +60,11 @@ def execute(manifest,outdir,video=None):
     need(manifest.stat().st_size<=128*1024,"oversized mix manifest")
     d=json.loads(manifest.read_text(encoding="utf-8"))
     need(type(d) is dict and type(d.get("version")) is int and d["version"]==1,"expected mix version 1")
-    need(not (set(d)-{"version","dialogue","dialogue_sha256","stems"}),"unexpected mix manifest key")
+    need(not (set(d)-{"version","dialogue","dialogue_sha256","stems","master_gain_db"}),"unexpected mix manifest key")
     need(not outdir.exists() and not outdir.is_symlink(),"output directory already exists; do not overwrite")
     need(outdir.parent.is_dir(),"output directory parent does not exist")
+    gain=number(d.get("master_gain_db",0),"master trim dB",-12,12)
+    master_gain_db=gain
     dlg=local(root,d["dialogue"]);di=inspect_wav(dlg)
     need(di["sha256"]==d["dialogue_sha256"],"stale dialogue WAV hash")
     need(0<di["duration"]<=MAX_SECONDS,"dialogue must be 0–600 seconds")
@@ -86,9 +88,9 @@ def execute(manifest,outdir,video=None):
                 "[fx][detector]sidechaincompress=threshold=0.025:ratio=6:attack=12:release=180:knee=2[ducked]",
                 "[voice][ducked]amix=inputs=2:duration=first:normalize=0[bus]"]
     else:elems.insert(0,audio_input(0,di)+"[bus]")
-    elems.append(f"[bus]alimiter=limit=0.82:attack=5:release=70:level=0:latency=1,apad,atrim=end_sample={end}[mix]")
+    elems.append(f"[bus]volume={master_gain_db:.5f}dB,alimiter=limit=0.82:attack=5:release=70:level=0:latency=1,apad,atrim=end_sample={end}[mix]")
     receipt={"version":1,"dialogue":dict(file=d["dialogue"],**readable(di)),"stems":receipts,
-             "mix":{"rate":RATE,"channels":2,"detector":"dialogue RMS sidechain (creative choice, not transcript VAD)","limiter_ceiling_linear":0.82,
+             "mix":{"rate":RATE,"channels":2,"detector":"dialogue RMS sidechain (creative choice, not transcript VAD)","limiter_ceiling_linear":0.82,"master_gain_db":master_gain_db,
                     "duck":{"threshold_linear":0.025,"ratio":6,"attack_ms":12,"release_ms":180},"loudness":"measured, not normalized to a target"},
              "human_listening_approved":False,"video":None}
     if video:
