@@ -1,0 +1,571 @@
+{
+  "schema_version": 1,
+  "id": "chutney-ka-wazan",
+  "title": "चटनी का वज़न / Chutney Ka Wazan",
+  "width": 1280,
+  "height": 720,
+  "fps": 24,
+  "script": "script.txt",
+  "audio": "narration.wav",
+  "cues": "cues.json",
+  "cast": {
+    "avi": {
+      "skin": "#B8734B",
+      "hair": "#262D3A",
+      "shirt": "#E5AC4E",
+      "pants": "#344960",
+      "accent": "#88474F",
+      "style": "curls",
+      "build": "slim",
+      "glasses": false
+    },
+    "ira": {
+      "skin": "#965D43",
+      "hair": "#302D35",
+      "shirt": "#347F83",
+      "pants": "#4D3E53",
+      "accent": "#EFBE72",
+      "style": "bun",
+      "build": "tall",
+      "glasses": true
+    }
+  },
+  "sets": {
+    "landing": {
+      "kind": "home",
+      "wall": "#BFCBB3",
+      "floor": "#A4A79C",
+      "accent": "#C99C73",
+      "background": "landing.png"
+    }
+  },
+  "props": {
+    "tote": {
+      "kind": "bag",
+      "color": "#A74F64",
+      "size": 77
+    },
+    "chutney": {
+      "kind": "cup",
+      "color": "#84AE58",
+      "size": 52,
+      "image": "katori.png",
+      "grip": [
+        0.52,
+        0.72
+      ]
+    },
+    "sil": {
+      "kind": "stone",
+      "color": "#686F77",
+      "size": 86
+    }
+  },
+  "shots": [
+    {
+      "id": "easy",
+      "scene": "landing",
+      "camera": [
+        0.505,
+        0.62,
+        1.19
+      ],
+      "camera_to": [
+        0.505,
+        0.62,
+        1.23
+      ],
+      "actors": {
+        "avi": {
+          "x": 0.378,
+          "y": 0.935,
+          "face": "right",
+          "pose": "rest",
+          "mood": "neutral",
+          "look": "right",
+          "scale": 1
+        },
+        "ira": {
+          "x": 0.612,
+          "y": 0.935,
+          "face": "left",
+          "pose": "guard",
+          "mood": "neutral",
+          "look": "left",
+          "scale": 1.04
+        }
+      },
+      "items": {
+        "tote": {
+          "holder": "ira",
+          "hand": "near"
+        }
+      },
+      "keys": [
+        {
+          "at": 0.19,
+          "actors": {
+            "avi": {
+              "pose": "think",
+              "mood": "smug",
+              "look": "right"
+            },
+            "ira": {
+              "pose": "guard",
+              "look": "left"
+            }
+          }
+        },
+        {
+          "at": 0.39,
+          "actors": {
+            "avi": {
+              "pose": "proud",
+              "mood": "smug",
+              "x": 0.386,
+              "look": "right"
+            },
+            "ira": {
+              "pose": "present"
+            }
+          }
+        },
+        {
+          "at": 0.67,
+          "actors": {
+            "avi": {
+              "pose": "point",
+              "mood": "pleased",
+              "x": 0.405
+            },
+            "ira": {
+              "pose": "offer"
+            }
+          }
+        },
+        {
+          "at": 0.96,
+          "actors": {
+            "avi": {
+              "pose": "point",
+              "mood": "smug"
+            },
+            "ira": {
+              "pose": "offer"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "weight",
+      "scene": "landing",
+      "camera": [
+        0.506,
+        0.64,
+        1.32
+      ],
+      "camera_to": [
+        0.505,
+        0.64,
+        1.29
+      ],
+      "actors": {
+        "avi": {
+          "x": 0.405,
+          "y": 0.935,
+          "face": "right",
+          "pose": "point",
+          "mood": "smug",
+          "look": "right",
+          "scale": 1
+        },
+        "ira": {
+          "x": 0.612,
+          "y": 0.935,
+          "face": "left",
+          "pose": "offer",
+          "mood": "neutral",
+          "look": "left",
+          "scale": 1.04
+        }
+      },
+      "items": {
+        "tote": {
+          "holder": "ira",
+          "hand": "near"
+        }
+      },
+      "keys": [
+        {
+          "at": 0.18,
+          "actors": {
+            "avi": {
+              "pose": "reach",
+              "look": "right"
+            }
+          }
+        },
+        {
+          "at": 0.31,
+          "actors": {
+            "avi": {
+              "pose": "reach"
+            },
+            "ira": {
+              "pose": "offer"
+            }
+          },
+          "items": {
+            "tote": {
+              "holder": "ira",
+              "hand": "near",
+              "tilt": -0.025
+            }
+          }
+        },
+        {
+          "at": 0.34,
+          "items": {
+            "tote": {
+              "holder": "avi",
+              "hand": "near",
+              "tilt": 0.055
+            }
+          }
+        },
+        {
+          "at": 0.42,
+          "actors": {
+            "avi": {
+              "pose": "reach",
+              "mood": "alarm"
+            },
+            "ira": {
+              "pose": "rest"
+            }
+          }
+        },
+        {
+          "at": 0.55,
+          "actors": {
+            "avi": {
+              "pose": "sag",
+              "mood": "alarm",
+              "look": "down"
+            },
+            "ira": {
+              "pose": "rest",
+              "look": "down"
+            }
+          },
+          "items": {
+            "tote": {
+              "tilt": -0.055,
+              "scale": 0.85
+            }
+          }
+        },
+        {
+          "at": 0.83,
+          "actors": {
+            "avi": {
+              "pose": "heft",
+              "mood": "annoyed",
+              "look": "right"
+            }
+          },
+          "items": {
+            "tote": {
+              "tilt": 0,
+              "scale": 0.87
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "how-much",
+      "scene": "landing",
+      "camera": [
+        0.482,
+        0.69,
+        1.57
+      ],
+      "camera_to": [
+        0.487,
+        0.68,
+        1.52
+      ],
+      "actors": {
+        "avi": {
+          "x": 0.405,
+          "y": 0.935,
+          "face": "right",
+          "pose": "heft",
+          "mood": "annoyed",
+          "look": "right",
+          "scale": 1
+        },
+        "ira": {
+          "x": 0.612,
+          "y": 0.935,
+          "face": "left",
+          "pose": "rest",
+          "mood": "neutral",
+          "look": "left",
+          "scale": 1.04
+        }
+      },
+      "items": {
+        "tote": {
+          "holder": "avi",
+          "hand": "near",
+          "scale": 0.87
+        }
+      },
+      "keys": [
+        {
+          "at": 0.26,
+          "actors": {
+            "avi": {
+              "mood": "alarm",
+              "look": "down"
+            }
+          }
+        },
+        {
+          "at": 0.54,
+          "actors": {
+            "avi": {
+              "look": "right",
+              "mood": "annoyed"
+            },
+            "ira": {
+              "pose": "think",
+              "look": "down"
+            }
+          }
+        },
+        {
+          "at": 0.9,
+          "actors": {
+            "avi": {
+              "pose": "heft",
+              "look": "right"
+            },
+            "ira": {
+              "pose": "scoop",
+              "look": "down",
+              "x": 0.548
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "stone",
+      "scene": "landing",
+      "camera": [
+        0.5,
+        0.68,
+        1.48
+      ],
+      "camera_to": [
+        0.515,
+        0.65,
+        1.65
+      ],
+      "actors": {
+        "avi": {
+          "x": 0.405,
+          "y": 0.935,
+          "face": "right",
+          "pose": "heft",
+          "mood": "annoyed",
+          "look": "right",
+          "scale": 1
+        },
+        "ira": {
+          "x": 0.548,
+          "y": 0.935,
+          "face": "left",
+          "pose": "scoop",
+          "mood": "neutral",
+          "look": "down",
+          "scale": 1.04
+        }
+      },
+      "items": {
+        "tote": {
+          "holder": "avi",
+          "hand": "near",
+          "scale": 0.87
+        },
+        "chutney": {
+          "holder": "ira",
+          "hand": "near",
+          "visible": false
+        },
+        "sil": {
+          "holder": "ira",
+          "hand": "near",
+          "visible": false
+        }
+      },
+      "keys": [
+        {
+          "at": 0.14,
+          "actors": {
+            "ira": {
+              "pose": "scoop",
+              "look": "down"
+            }
+          },
+          "items": {
+            "chutney": {
+              "holder": "ira",
+              "hand": "near",
+              "visible": true
+            }
+          }
+        },
+        {
+          "at": 0.27,
+          "actors": {
+            "ira": {
+              "pose": "present",
+              "x": 0.566,
+              "look": "left"
+            },
+            "avi": {
+              "look": "right",
+              "mood": "smug"
+            }
+          }
+        },
+        {
+          "at": 0.38,
+          "actors": {
+            "ira": {
+              "pose": "guard",
+              "x": 0.564
+            }
+          },
+          "items": {
+            "chutney": {
+              "holder": "ira",
+              "hand": "near"
+            }
+          }
+        },
+        {
+          "at": 0.415,
+          "items": {
+            "chutney": {
+              "holder": "ira",
+              "hand": "far"
+            }
+          }
+        },
+        {
+          "at": 0.57,
+          "actors": {
+            "ira": {
+              "pose": "scoop",
+              "x": 0.548,
+              "look": "down"
+            },
+            "avi": {
+              "look": "down",
+              "mood": "annoyed"
+            }
+          }
+        },
+        {
+          "at": 0.615,
+          "actors": {
+            "ira": {
+              "pose": "scoop",
+              "look": "down"
+            }
+          },
+          "items": {
+            "sil": {
+              "holder": "ira",
+              "hand": "near",
+              "visible": true
+            }
+          }
+        },
+        {
+          "at": 0.745,
+          "actors": {
+            "ira": {
+              "pose": "present",
+              "x": 0.605,
+              "look": "left",
+              "mood": "neutral"
+            },
+            "avi": {
+              "pose": "heft",
+              "look": "down",
+              "mood": "alarm"
+            }
+          }
+        },
+        {
+          "at": 0.805,
+          "actors": {
+            "avi": {
+              "pose": "recoil",
+              "look": "right",
+              "mood": "alarm",
+              "x": 0.39
+            },
+            "ira": {
+              "pose": "present",
+              "look": "left",
+              "mood": "pleased",
+              "x": 0.605
+            }
+          },
+          "items": {
+            "tote": {
+              "tilt": 0.1
+            }
+          }
+        },
+        {
+          "at": 0.91,
+          "actors": {
+            "avi": {
+              "pose": "guard",
+              "x": 0.396,
+              "mood": "annoyed",
+              "look": "right"
+            },
+            "ira": {
+              "pose": "present",
+              "look": "left",
+              "mood": "smug"
+            }
+          },
+          "items": {
+            "tote": {
+              "tilt": -0.055
+            }
+          }
+        },
+        {
+          "at": 1,
+          "items": {
+            "tote": {
+              "tilt": 0
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

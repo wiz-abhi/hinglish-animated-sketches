@@ -1,0 +1,3 @@
+# Full-take CPU renderer; install FFmpeg/ffprobe (libx264 and AAC) separately.
+# Legacy render.py additionally requires the packages in requirements.txt.
+Pillow>=11.3,<13

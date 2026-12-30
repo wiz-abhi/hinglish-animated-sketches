@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "script_sha256": "4dd661c079ebf43e315a50e3c105cef077bfcf7093db0fd6cc08c35625498736",
+  "audio_sha256": "ef0be42cb3f4166aa065c7ff5d7df666cd13145ecc60f2d590482ab28afb1ee6",
+  "timing_source": "synthesis-markers",
+  "shots": [
+    {
+      "id": "easy",
+      "start": 0,
+      "end": 3.072
+    },
+    {
+      "id": "weight",
+      "start": 3.072,
+      "end": 6.731
+    },
+    {
+      "id": "how-much",
+      "start": 6.731,
+      "end": 9.132
+    },
+    {
+      "id": "stone",
+      "start": 9.132,
+      "end": 13.276145124716553
+    }
+  ],
+  "speech": [
+    {
+      "start": 0,
+      "end": 0.836,
+      "speaker": "voiceover",
+      "text": "बहन बोली,"
+    },
+    {
+      "start": 0.946,
+      "end": 2.962,
+      "speaker": "ira",
+      "text": "बैग पकड़ना, बस चटनी है।"
+    },
+    {
+      "start": 3.072,
+      "end": 4.777,
+      "speaker": "voiceover",
+      "text": "मैंने एक उँगली बढ़ाई।"
+    },
+    {
+      "start": 4.777,
+      "end": 6.731,
+      "speaker": "voiceover",
+      "text": "बैग ने मुझे नीचे बिठा दिया।"
+    },
+    {
+      "start": 6.731,
+      "end": 7.635,
+      "speaker": "voiceover",
+      "text": "मैंने पूछा,"
+    },
+    {
+      "start": 7.745,
+      "end": 9.022,
+      "speaker": "avi",
+      "text": "कितनी चटनी है?"
+    },
+    {
+      "start": 9.132,
+      "end": 9.625,
+      "speaker": "voiceover",
+      "text": "बोली,"
+    },
+    {
+      "start": 9.735,
+      "end": 11.478,
+      "speaker": "ira",
+      "text": "चटनी तो कटोरी भर है।"
+    },
+    {
+      "start": 11.478,
+      "end": 12.975,
+      "speaker": "ira",
+      "text": "नीचे सिलबट्टा है।"
+    }
+  ]
+}

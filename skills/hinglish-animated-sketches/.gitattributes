@@ -1,0 +1,5 @@
+# Released fixtures hash exact authored bytes. Windows autocrlf must not alter them.
+examples/**/script.txt -text
+examples/**/*.wav binary
+examples/**/*.png binary
+*.py text eol=lf

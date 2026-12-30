@@ -1,16 +1,5 @@
 # Writing original Indian situational animation
 
-## First minute workshop
-
-- Find a grievance small enough to happen every week and specific enough to remember for years.
-- Draft two incompatible endings. Compare what each tells us about the listener. A surprise alone wears off quickly.
-- Give the listener a physical action that changes the stakes. If a line explains it, try removing the line.
-- Read each response aloud. Switch register when a new listener changes the speaker's social position.
-- Stop before the last line. If the reader predicts the words, try a more specific consequence. If they cannot explain what anyone wanted, restore one causal detail.
-
-### What to learn from Winter
-In the studied Winter video, around 5:33–5:39 a child wants a sweet and the adult puts him to work. Her turn away from him prepares the physical joke. Around 5:41–5:43 the complaint gets its own framing, then the scrape and effort take over. Around 5:49–5:53 the view widens beyond domestic scale as his thoughts get more dramatic. Try transferring this sequence of functions to an unrelated problem. Give the physical consequence enough time to become funnier than the request. A quiet deadpan exchange can also carry a full minute.
-
 ## Comedy engine
 
 Start with something a particular person wants **now**. For each lead, distinguish what they will admit from what is actually at risk: face in front of a sibling, a deadline, a purchase, authority over one choice. Ask why they take this particular action now rather than just ask for what they want. Plant a motive for a risky or surprising choice before it triggers the plot. A character can be sincere or make an honest mistake; not everyone needs a scheme.
@@ -60,3 +49,13 @@ Use dialogue read-through and a mute storyboard pass. If a line is amusing only 
 4. **Read one complete scene.** Separate clean spoken lines from labels, camera notes, character intentions and focus words. Read for a person's train of thought across the entire exchange, not as isolated quotable lines. Allow asymmetry: someone can miss the joke, stumble, go quiet or lose an argument. Avoid scripted fillers inserted for 'realism'. Once text is locked, follow the [whole-scene performance and audio-first procedure](audio-first.md); timestamps are derived afterwards. No production pass is required for a writing-only task.
 
 **If asked to rate the script:** freeze the rubric before identifying which draft is newer. Score six equally weighted dimensions out of ten: opening want/hook, distinct character motives, spoken idiom on the page, comic yield for its length, causal escalation, and earned payoff/aftermath. Average to one decimal; for each weak dimension identify a particular beat and a revision that could change the score. Anchor judgments: 5 = clear premise, mostly labels or repeat gags; 7 = working setup/payoff with a predictable or interchangeable stretch; 9 = specific choices repeatedly alter expectations, with little removable material. Compare equivalent lengths and story functions; don't penalize a short for having fewer subplots. Separate writing scores from animation, audition and viewer response. If testing a claimed skill improvement, blind-read an independently drafted unseen premise against a baseline under the same constraints; don't award the instructions a higher output score merely because they changed.
+
+## Two lanes from brief to a locked script
+
+**Use my script.** Keep a verbatim original, including its ending, dialect and spelling. Do not pass speaker labels or cues to TTS as spoken words unless intended. If a label or action might be part of the joke, mark it for creator review rather than guessing. In production notes put each intervention in one of three columns: *picture I can change*, *performance I can direct*, *words the writer would need to approve*. Try the first two before requesting the third. An awkward revelation may need a better eyeline rather than a new joke.
+
+**Write me a script.** Start from a specific everyday pressure rather than a genre label. Compare three pitches, each a one-sentence causal chain: *X wants ___; therefore X does ___; Y notices/interprets ___; now X must ___*. Change the character’s underlying error across pitches, not just the object. Discard one that depends on delivering borrowed dialogue, recognizing a famous character, a narrator listing scenery, or an implausibly passive listener. Pick a setup whose payoff can be acted in the available space and whose voices you can perform.
+
+Draft a *spoken page* and a separate *director’s margin*. In the spoken page, an explanation may run over several clauses before a very short reply breaks it; the thought, not the punctuation, determines the unit. The margin records what the listener realizes, what becomes visible and what the audience can infer without being told. Do not send those notes or hand-authored pause/stretch tags to the narrator. Read the page continuously; do not break it into disconnected audio clips because the scene changes. For a demonstration and a counterexample, see [from reference to performance](reference-to-performance.md).
+
+**If working with agents:** assign one writer the two lanes above; an unbriefed cold reader receives only the draft and retells want, surprise and consequence; a director separately lists what must be visible to earn the payoff. The writer reconciles the notes into one new version. Keep the first draft and log the one material change. If only one person is available, do the three passes separately and label this a self-review, not an independent verdict. A new artist with no reference uploads can use the worked example and the tests below; never make sampling someone else's media a requirement.
