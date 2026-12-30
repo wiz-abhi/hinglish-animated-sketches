@@ -1,0 +1,61 @@
+{
+  "series_id": "the-backstage-queue",
+  "characters": [
+    {
+      "id": "nira",
+      "name": "Nira",
+      "description": "A dry-witted backstage tailor who can hear a bad seam before she sees it.",
+      "personality": "An offered palm until she spots a shortcut; one raised brow does the rest.",
+      "age": "adult",
+      "height_cm": 157,
+      "frame": "compact",
+      "jaw": "heart",
+      "haircut": "braid",
+      "outfit": "jacket",
+      "accessory": "studs",
+      "skin": "#ce916d",
+      "hair": "#392f3c",
+      "shirt": "#815168",
+      "pants": "#343d49",
+      "accent": "#e7b866",
+      "face_plates": {
+        "front": {
+          "image": "art/wrap-front.png",
+          "bounds": [
+            -45,
+            -52,
+            36,
+            39
+          ]
+        },
+        "three-quarter": {
+          "image": "art/wrap-three-quarter.png",
+          "bounds": [
+            -45,
+            -52,
+            36,
+            39
+          ]
+        },
+        "profile": {
+          "image": "art/wrap-profile.png",
+          "bounds": [
+            -45,
+            -52,
+            36,
+            39
+          ]
+        },
+        "rear": {
+          "image": "art/wrap-rear.png",
+          "bounds": [
+            -45,
+            -52,
+            36,
+            39
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -2,7 +2,9 @@
 
 Make an original Hindi/Hinglish comedy sketch from **your script** or **a premise**. The skill directs writing, performance, staging and review. The local, offline renderer turns a *directed project* and one continuous recording into a timed MP4. It doesn't invent dialogue, automatically illustrate a screenplay, clone a voice or publish to a channel.
 
-**Try the included scene first.** Two people, one heavy bag and a misunderstanding at the door. Its script, editable actors, drawn set, timed cues and complete stock-voice take ship together; nothing from a reference video is needed. The example is a short reproducibility proof, not a gold-standard voice performance.
+**Experimental studio workbench:** For a new production, go to [one job, from a brief to a reviewed export](references/studio-workflow.md). It separates the host agent's creative work from what each local tool actually automates. For a new premise, use the **story** command, not the old demonstration counter scene. The team has *not* established autonomous, broadcast-quality comedy or a professional Hindi voice.
+
+**Check your installation with the included scene.** Two people, one heavy bag and a misunderstanding at the door. Its script, editable actors, drawn set, timed cues and complete stock-voice take ship together; nothing from a reference video is needed. The example only verifies installation and technical regression. **It is not the creative quality standard.**
 
 ## 1 · Install once
 
@@ -42,7 +44,7 @@ Open the MP4 locally. The SRT is an optional, **separate** caption file. Omit `-
 
 ## 3 · Bring a script, or start with an idea
 
-**Install the skill into a coding agent** if you want help writing or directing. Copy this **whole folder** into your project's `.agents/skills/hinglish-animated-sketches/` for Codex, or use its skill installer with the [GitHub folder](https://github.com/wiz-abhi/hinglish-animated-sketches/tree/main/skills/hinglish-animated-sketches). Start a new session. For another SKILL.md-compatible agent use its skill directory; it needs permission to run local commands to render. This installation is separate from the Python and FFmpeg setup above.
+**Install the skill into a coding agent** if you want help writing or directing. Copy this **whole folder** into your project's `.agents/skills/hinglish-animated-sketches/` for Codex. For this experimental build, use the extracted candidate folder; the restored default GitHub branch is not the candidate. Start a new session. For another SKILL.md-compatible agent use its skill directory; it needs permission to run local commands to render. This installation is separate from the Python and FFmpeg setup above.
 
 Pick **one** entry:
 

@@ -14,6 +14,7 @@ from PIL import Image, ImageOps
 from renderer.paper import Canvas, W, H, INK, draw_plate, lerp, smooth
 from renderer.puppets import rig, hand, draw, position_hand
 from renderer.props import draw_prop
+from renderer.locomotion import apply_track
 
 def number(value,label):
     out=float(value)
@@ -100,6 +101,7 @@ def actor_state(shot,key,u,default_x=.5):
         s[prop]=lerp(number(a.get(prop,default),prop),number(b.get(prop,default),prop),f)
     if s["scale"]<=0 or s["scale"]>5:raise ValueError("actor scale must be in (0,5]")
     s["_prev_pose"]=a.get("pose","rest");s["pose"]=b.get("pose","rest");s["_pose_blend"]=f
+    apply_track(s,shot,key,u,default_x)
     return s
 
 def coords(v,rigs):
@@ -150,6 +152,7 @@ def render_frame(project,shot,time_s,width,height,audio_level):
     for i,ident in enumerate(shot.get("actors",{})):
         if ident not in cast:raise ValueError(f"undefined cast member: {ident}")
         s=actor_state(shot,ident,u,(i+1)/(1+len(shot["actors"])))
+        if "_viseme" in shot: s["_viseme"]=shot["_viseme"] if shot.get("speaker")==ident else "rest"
         if not s.get("visible",True):continue
         seed=index_color(ident)%997
         level=max(0.,min(1.,number(audio_level,"audio_level"))) if shot.get("speaker")==ident else 0.
@@ -160,6 +163,8 @@ def render_frame(project,shot,time_s,width,height,audio_level):
     # During a close hand-off both wrists meet a common world-space contact.
     for ident,initial in shot.get("items",{}).items():
         if ident not in art:raise ValueError(f"undefined prop: {ident}")
+        if "grip_mode" in initial and initial["grip_mode"]!="locked":
+            raise ValueError("grip_mode must be locked or omitted")
         a,b,_=states(shot,"items",ident,u)
         if a.get("visible",True) and art[ident].get("kind")=="bag":
             for endpoint in (a,b):
@@ -173,8 +178,35 @@ def render_frame(project,shot,time_s,width,height,audio_level):
         for kk in shot.get("keys",[]):
             patch=kk.get("items",{}).get(ident)
             if patch is None:continue
+            if "grip_mode" in patch:raise ValueError("grip_mode belongs on the initial item, not a key")
             when=float(kk["at"]);other=patch.get("holder",owner);other_side=patch.get("hand",side)
             if ("x" in patch or "y" in patch) and "holder" not in patch:other=None
+            locked=initial.get("grip_mode")=="locked"
+            if locked and (owner is None or other is None):
+                raise ValueError("locked grip expects a hand-held prop throughout this shot")
+            if locked and owner==other and side!=other_side:
+                raise ValueError("locked same-person hand switches require an authored transfer shot")
+            if locked and owner!=other:
+                # Validate at the authored handoff itself, even for exports that skip the
+                # exact timestamp. This prevents a plausible terminal still hiding a teleport.
+                partner=[]
+                event_t=start+when*(end-start)
+                for key,which in ((owner,side),(other,other_side)):
+                    if key not in shot["actors"]:raise ValueError("locked handoff needs both actors")
+                    order=list(shot["actors"]).index(key)
+                    sample=actor_state(shot,key,when,(order+1)/(1+len(shot["actors"])))
+                    if not sample.get("visible",True):raise ValueError("locked handoff needs visible hands")
+                    rr=rig(sample,cast[key],event_t,index_color(key)%997,0.)
+                    partner.append((rr,which,hand(rr,which)))
+                origin,destination=partner
+                # Small corrections seat a common grip; arm extension is not a substitute for blocking.
+                if math.dist(origin[2],destination[2])>28*min(origin[0]["base"],destination[0]["base"]):
+                    raise ValueError("locked handoff is out of reach: block the hands closer at the transfer key")
+                gp=tuple((v+w)/2 for v,w in zip(origin[2],destination[2]))
+                for rr,which,_ in partner:
+                    sh=rr["P"](rr["upper"]((rr["bw"]*(-20 if which=="far" else 21),-170)))
+                    if math.hypot((gp[0]-sh[0])/rr["base"],(gp[1]-sh[1])/(rr["base"]*rr["bh"]))>89:
+                        raise ValueError("locked handoff overextends an arm: revise pose or staging")
             if owner in rigs and other in rigs and owner!=other:
                 # If there is a preceding explicit hold, use it; never spend an
                 # entire shot magnetizing the prop toward its eventual recipient.
@@ -182,7 +214,9 @@ def render_frame(project,shot,time_s,width,height,audio_level):
                 first=when-dwell; easing=.14/(end-start)
                 if first-easing<=u<=when+easing:
                     ahand=hand(rigs[owner],side);bhand=hand(rigs[other],other_side)
-                    if math.dist(ahand,bhand)<=max(rigs[owner]["base"],rigs[other]["base"])*155:
+                    reach=(min(rigs[owner]["base"],rigs[other]["base"])*36 if locked else
+                           max(rigs[owner]["base"],rigs[other]["base"])*155)
+                    if math.dist(ahand,bhand)<=reach:
                         amount=smooth((u-first+easing)/easing) if u<first else smooth((when+easing-u)/easing) if u>when else 1.
                         grip=tuple((x+y)*.5 for x,y in zip(ahand,bhand))
                         position_hand(rigs[owner],side,grip,amount)
@@ -194,7 +228,13 @@ def render_frame(project,shot,time_s,width,height,audio_level):
         a,b,f=states(shot,"items",ident,u)
         if not a.get("visible",True):continue
         p,q=coords(a,rigs),coords(b,rigs)
-        pos=tuple(lerp(i,j,f) for i,j in zip(p,q))
+        # Locked props stay in a material hand at every frame. The ownership key,
+        # not interpolation between the two hand positions, effects the transfer.
+        if shot["items"][ident].get("grip_mode")=="locked":
+            if not a.get("holder"):raise ValueError("locked grip needs a named holder")
+            pos=p
+        else:
+            pos=tuple(lerp(i,j,f) for i,j in zip(p,q))
         tilt=lerp(number(a.get("tilt",0),"item.tilt"),number(b.get("tilt",0),"item.tilt"),f)
         scale=lerp(number(a.get("scale",1),"item.scale"),number(b.get("scale",1),"item.scale"),f)
         objects.append((a,pos,art[ident],tilt,scale))
@@ -206,7 +246,16 @@ def render_frame(project,shot,time_s,width,height,audio_level):
         if o[0].get("layer")=="back":paint(o)
     for ident in sorted(people,key=lambda x:people[x][0]["y"]):
         s,rr,seed,level=people[ident]
-        draw(cv,cast[ident],s,rr,t,seed,level)
+        design=cast[ident]
+        if "face_plates" in design:
+            design={**design,"_asset_root":project.get("_project_dir")}
+        draw(cv,design,s,rr,t,seed,level)
     for o in objects:
         if o[0].get("layer")!="back":paint(o)
+    if sets.get("foreground"):
+        if not project.get("_project_dir"): raise ValueError("project directory required for foreground")
+        fg=source_rgba(resolve_asset(str(project["_project_dir"]),sets["foreground"]))
+        if abs(fg.width/fg.height-W/H)>.008: raise ValueError("set foreground must use the stage's 16:9 aspect ratio")
+        overlay=fg.transform(raster,Image.Transform.EXTENT,(x0*fg.width/W,y0*fg.height/H,(x0+w)*fg.width/W,(y0+h)*fg.height/H),Image.Resampling.BILINEAR)
+        im.paste(overlay,(0,0),overlay)
     return im.resize((width,height),Image.Resampling.LANCZOS) if render_scale!=1 else im

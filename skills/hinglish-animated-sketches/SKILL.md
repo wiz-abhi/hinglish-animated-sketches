@@ -7,6 +7,8 @@ description: Write original Hindi or Hinglish character comedy from a topic, or 
 
 Make the drawing perform the joke. The portable renderer can make an original sketch playable; it cannot decide what is funny or certify the acting.
 
+**New episodes:** Use the [studio workbench](references/studio-workflow.md) as the build procedure. Do not reskin an existing shot list or use the renderer demo as an art target. Director owns the original premise, creative choices and final review; the CLI implements those decisions. Read only the guide(s) for the phase you are doing. Keep original shot source and previous accepted cut.
+
 ## Start with what the creator brings
 
 - **Their script:** Treat the supplied text as the source of truth. Separate what is spoken from labels or directions **without silently rewriting the words**. If they want feedback, offer an optional alternate, show what it changes and why, and keep the original. If they want only animation, direct the text as written. If a fixed runtime conflicts with it, time a full read and surface the tradeoff before cutting.

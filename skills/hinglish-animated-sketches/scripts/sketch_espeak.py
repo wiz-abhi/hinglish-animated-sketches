@@ -21,7 +21,7 @@ class Event(C.Structure):
                 ("user",C.c_void_p), ("id",EventID)]
 
 
-def generate_native(text, output, voice="hi"):
+def generate_native(text, output, voice="hi", include_phonemes=False):
     try:
         from espeakng_loader import get_library_path, get_data_path
     except ImportError as exc:
@@ -41,7 +41,7 @@ def generate_native(text, output, voice="hi"):
                       C.c_uint,C.c_uint,C.POINTER(C.c_uint),C.c_void_p)
     close = signature("espeak_Terminate",C.c_int)
     # mode 2=synchronous retrieval; never opens an output device; 0x8000=no process exit on missing data.
-    rate = init(2,60,os.fsencode(Path(get_data_path()).parent),0x8000)
+    rate = init(2,60,os.fsencode(Path(get_data_path()).parent),0x8000 | (3 if include_phonemes else 0))
     if not 8000 <= rate <= 192000:
         raise ValueError("eSpeak NG failed to initialize its language data.")
     errors = []
@@ -63,7 +63,12 @@ def generate_native(text, output, voice="hi"):
                     i = 0
                     while ev and ev[i].kind:
                         e = ev[i]; i += 1
-                        if e.kind in names:
+                        if e.kind == 7 and include_phonemes:
+                            # Native IPA onsets on the actual synthesized timeline; no audio re-timing.
+                            markers.append({"type":"phoneme", "ms":e.ms,
+                                            "ipa":bytes(e.id.string).decode("utf-8"),
+                                            "char_1based":e.position})
+                        elif e.kind in names:
                             markers.append({"type":names[e.kind],"ms":e.ms,
                                             "char_1based":e.position,"length":e.length})
                     return 0

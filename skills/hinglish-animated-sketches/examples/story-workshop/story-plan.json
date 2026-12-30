@@ -1,0 +1,304 @@
+{
+  "format": "story-v1",
+  "id": "gate-tak",
+  "title": "गेट तक",
+  "premise": "A son claims he only wants to go to the gate. His mother knows he's after golgappas, but is quietly placing her own order.",
+  "cast": {
+    "son": {
+      "want": "borrow slippers and hide his snack run",
+      "design": {
+        "style": "sidepart",
+        "build": "slim",
+        "shirt": "#527F97",
+        "accent": "#EAAD52",
+        "pants": "#344863"
+      }
+    },
+    "maa": {
+      "want": "get golgappa water without admitting her own habit",
+      "design": {
+        "style": "bun",
+        "build": "stocky",
+        "shirt": "#9A5652",
+        "accent": "#E9AF64",
+        "pants": "#56435A"
+      }
+    }
+  },
+  "locations": {
+    "entrance": {
+      "set": {
+        "kind": "room",
+        "wall": "#EEDBC0",
+        "floor": "#B38D72",
+        "accent": "#697B78"
+      },
+      "actors": {
+        "son": {
+          "x": 0.37,
+          "y": 0.89,
+          "face": "right"
+        },
+        "maa": {
+          "x": 0.64,
+          "y": 0.89,
+          "face": "left"
+        }
+      },
+      "items": {
+        "katori": {
+          "holder": "maa",
+          "visible": false
+        },
+        "sprig": {
+          "holder": "maa",
+          "visible": false
+        }
+      }
+    }
+  },
+  "props": {
+    "katori": {
+      "kind": "cup",
+      "color": "#84A9A6"
+    },
+    "sprig": {
+      "kind": "token",
+      "image": "sprig.png",
+      "size": 57,
+      "grip": [
+        0.2,
+        0.7
+      ]
+    }
+  },
+  "turns": [
+    {
+      "id": "door",
+      "speaker": "son",
+      "text": "मम्मी, बस नीचे तक जाना है। चप्पल दे दो। मेरी वाली गीली है, चलते वक़्त ऐसी आवाज़ आती है कि गली का कुत्ता भी मेरे पीछे घूम के देखता है।"
+    },
+    {
+      "id": "price",
+      "speaker": "maa",
+      "text": "मेरी नई चप्पल? नीचे कहाँ?"
+    },
+    {
+      "id": "denial",
+      "speaker": "son",
+      "text": "वहीं, गेट तक। आप चप्पल ऐसे छिपा रही हो जैसे पहन के भाग जाऊँगा। वापस आके यहीं रख दूँगा, आपकी तरफ़ मुँह करके।"
+    },
+    {
+      "id": "rule",
+      "speaker": "maa",
+      "text": "अच्छा। तो गेट पे सब्ज़ीवाला होगा, उससे दो डंडी धनिया भी लेते आना।"
+    },
+    {
+      "id": "trap",
+      "speaker": "son",
+      "text": "लेकिन गोलगप्पे वाला तो आज पानी की टंकी के पीछे खड़ा होता है। फिर मुझे घूम के वापस गेट पर आना पड़ेगा।"
+    },
+    {
+      "id": "caught",
+      "speaker": "maa",
+      "text": "मैंने कब कहा गोलगप्पे वाला?"
+    },
+    {
+      "id": "defense",
+      "speaker": "son",
+      "text": "नहीं, वो सबको बताता रहता है न, सोमवार टंकी पे, मंगलवार डेरी पे। मुझे अलग से थोड़े बताता है।"
+    },
+    {
+      "id": "bowl",
+      "speaker": "maa",
+      "text": "उससे कहना, पिछली बार पानी फीका था।"
+    },
+    {
+      "id": "turn",
+      "speaker": "son",
+      "text": "आप कब गई थीं? पापा को तो कह रही थीं, बाहर का पानी देख के ही पेट दुखता है।"
+    },
+    {
+      "id": "terms",
+      "speaker": "maa",
+      "text": "कटोरी पकड़। छह मेरे, छह तेरे। सूखी पापड़ी अलग लेना। और बाहर पहुँचने से पहले ये ऊपर लगा लेना।"
+    },
+    {
+      "id": "tag",
+      "speaker": "son",
+      "text": "धनिया? मम्मी, ये तो कल वाली डंडी है।"
+    },
+    {
+      "id": "ending",
+      "speaker": "maa",
+      "text": "हाँ, अब देख कैसी लटक गई है। आज नया भी लेते आना।"
+    }
+  ],
+  "beats": [
+    {
+      "id": "want",
+      "expectation": "Mother will refuse the new pair.",
+      "choice": "He insists this is a trivial errand.",
+      "consequence": "His elaborate detour makes her curious."
+    },
+    {
+      "id": "slip",
+      "expectation": "He can get away with calling it an errand.",
+      "choice": "He corrects the exact snack-cart location.",
+      "consequence": "Mother can call his bluff without accusing him.",
+      "after": "want"
+    },
+    {
+      "id": "ally",
+      "expectation": "Mother will forbid the snack.",
+      "choice": "She complains the water was tasteless.",
+      "consequence": "He discovers she is a customer, not a guard.",
+      "after": "slip"
+    },
+    {
+      "id": "pact",
+      "expectation": "He can tease Mother about the secret.",
+      "choice": "She hands over the bowl and produces the herb garnish as cover.",
+      "consequence": "The wilted old sprig betrays repeated trips; now they genuinely have to buy coriander.",
+      "after": "ally"
+    }
+  ],
+  "shots": [
+    {
+      "id": "threshold",
+      "beat": "want",
+      "at": "start",
+      "location": "entrance",
+      "frame": "two",
+      "focus": [
+        "son",
+        "maa"
+      ],
+      "purpose": "Make the tiny request and the physical distance clear.",
+      "actors": {},
+      "items": {}
+    },
+    {
+      "id": "too-much-detail",
+      "beat": "want",
+      "at": "denial.start",
+      "location": "entrance",
+      "frame": "medium",
+      "focus": "son",
+      "purpose": "Let his face give away the rehearsed story.",
+      "actors": {
+        "son": {
+          "pose": "present"
+        }
+      },
+      "items": {}
+    },
+    {
+      "id": "dhaniya",
+      "beat": "slip",
+      "at": "rule.start",
+      "location": "entrance",
+      "frame": "reaction",
+      "focus": "son",
+      "purpose": "Hold on the son when the small errand wrecks his route.",
+      "actors": {
+        "son": {
+          "pose": "think",
+          "mood": "alarm"
+        }
+      },
+      "items": {}
+    },
+    {
+      "id": "said-it",
+      "beat": "slip",
+      "at": "caught.start",
+      "location": "entrance",
+      "frame": "two",
+      "focus": [
+        "son",
+        "maa"
+      ],
+      "purpose": "Let him hear himself overexplain.",
+      "actors": {
+        "maa": {
+          "pose": "guard"
+        }
+      },
+      "items": {}
+    },
+    {
+      "id": "weak-paani",
+      "beat": "ally",
+      "at": "bowl.start",
+      "location": "entrance",
+      "frame": "reaction",
+      "focus": "son",
+      "purpose": "Reveal mother's previous order through the son's surprise, not a cut to a cart.",
+      "actors": {
+        "son": {
+          "pose": "recoil",
+          "mood": "alarm"
+        }
+      },
+      "items": {}
+    },
+    {
+      "id": "evidence",
+      "beat": "pact",
+      "at": "terms.start",
+      "location": "entrance",
+      "frame": "two",
+      "focus": [
+        "son",
+        "maa"
+      ],
+      "purpose": "A real container turns the accusation into her own order.",
+      "actors": {
+        "maa": {
+          "pose": "offer"
+        },
+        "son": {
+          "pose": "reach"
+        }
+      },
+      "items": {
+        "katori": {
+          "visible": true
+        }
+      }
+    },
+    {
+      "id": "her-slippers",
+      "beat": "pact",
+      "at": "tag.start",
+      "location": "entrance",
+      "frame": "two",
+      "focus": [
+        "son",
+        "maa"
+      ],
+      "purpose": "Mother holds up the wilted previous alibi while her son takes the bowl; the actual errand returns.",
+      "actors": {
+        "maa": {
+          "pose": "present",
+          "mood": "pleased"
+        },
+        "son": {
+          "pose": "heft",
+          "mood": "alarm"
+        }
+      },
+      "items": {
+        "katori": {
+          "holder": "son",
+          "visible": true
+        },
+        "sprig": {
+          "holder": "maa",
+          "visible": true
+        }
+      }
+    }
+  ]
+}

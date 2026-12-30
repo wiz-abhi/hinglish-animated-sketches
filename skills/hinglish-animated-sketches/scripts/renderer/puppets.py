@@ -1,6 +1,7 @@
 """Original pose-driven two-joint ink puppets, drawn in stage space (not shot space)."""
 import math
 from .paper import INK, W, H, lerp, tint
+from .locomotion import solve as solve_gait
 
 # Position of the near hand/far hand; translate chest and head to shift weight.
 POSES={  # near wrist, far wrist, lean, crouch
@@ -30,6 +31,18 @@ def rig(s,design,t,seed,level):
     near,far,lean,crouch=pose_data(s)
     base=float(s.get("scale",1))
     bw,bh=BUILDS.get(design.get("build","slim"),BUILDS["slim"])
+    if design.get("identity") is not None:
+        from .identity_art import proportions
+        stature,frame_width=proportions(design)
+        base*=stature
+        bw*=frame_width*(.78 if s.get("view")=="profile" else 1.)
+    feet=None
+    if "_travel" in s:
+        feet,compression,tilt,swing=solve_gait(s["_travel"],base,bh)
+        lean+=tilt; crouch+=compression
+        if s.get("pose","rest")=="rest" and s.get("_prev_pose","rest")=="rest":
+            near=(near[0]+swing,near[1]-abs(swing)*.18)
+            far=(far[0]-swing,far[1]-abs(swing)*.18)
     sign=-1 if s.get("face","right")=="left" else 1
     x=float(s.get("x",.5))*W;y=float(s.get("y",.9))*H
     def P(xy):
@@ -40,7 +53,7 @@ def rig(s,design,t,seed,level):
         a,b=xy
         return (a+lean,b+crouch+breath)
     return dict(P=P,base=base,bw=bw,sign=sign,near=near,far=far,lean=lean,crouch=crouch,
-                world_x=x, world_y=y, bh=bh, upper=upper,head=(lean*1.28+2,-220+crouch+breath+nod))
+                world_x=x, world_y=y, bh=bh, feet=feet, upper=upper,head=(lean*1.28+2,-220+crouch+breath+nod))
 def hand(r,side="near"):
     return r["P"](r["upper"](r["near"] if side!="far" else r["far"]))
 def position_hand(r,side,world,weight=1.):
@@ -70,16 +83,44 @@ def draw(c,design,s,r,t,seed,level):
     for side in (-1,1):
         hip=(bw*15*side,-102+cr);knee=(20*side+(5 if side>0 else -5)-cr*.55,-51+cr*.4)
         ankle=(23*side,-10)
-        tube([hip,knee,ankle],tint(pants,"#20263c",.13 if side<0 else 0),17)
+        foot=r["feet"][(side+1)//2] if r["feet"] else None
+        if foot:
+            ankle=foot.point(0,-10)
+            # Solve in scaled stage geometry so tall/short silhouettes retain contact.
+            # Smoothly enter IK from the original rest geometry; endpoints match holds.
+            height=r["bh"]
+            ik=elbow((hip[0]/height,hip[1]),(ankle[0]/height,ankle[1]),51,-1)
+            ftravel=s["_travel"][2]*s["_travel"][1]/base
+            remaining=(1-s["_travel"][2])*s["_travel"][1]/base
+            mix=min(1., ftravel/14,remaining/14)
+            knee=between(knee,(ik[0]*height,ik[1]),mix*mix*(3-2*mix))
+        def shoe(xy):
+            if foot:return foot.point(*xy)
+            return (ankle[0]+xy[0],xy[1])
+        trouser=tint(pants,"#20263c",.13 if side<0 else 0)
+        if design.get("identity") is not None:
+            from .identity_art import CUT,tapered
+            thick=CUT[design["identity"]["frame"]][2]
+            calf=between(knee,ankle,.35)
+            tapered(c,r,(hip,knee,calf,ankle),(12.5*thick,8.9*thick,8.3*thick,6.0*thick),trouser)
+        else:tube([hip,knee,ankle],trouser,17)
         line([(knee[0]-4,knee[1]-1),(knee[0]+3,knee[1]+1)],tint(pants,"#fbdbc5",.25),1)
-        ax=ankle[0]
-        polygon([(ax-9,-14),(ax+8,-14),(ax+18,-8),(ax+20,-3),(ax+18,0),(ax-10,0)],"#38333d")
-        line([(ax-8,-3),(ax+15,-3)],"#bbab98",2)
+        polygon([shoe(pt) for pt in [(-9,-14),(8,-14),(18,-8),(20,-3),(18,0),(-10,0)]],"#38333d")
+        line([shoe((-8,-3)),shoe((15,-3))],"#bbab98",2)
     def arm(which,front=False):
         side=1 if which=="near" else -1
-        shoulder=up((bw*(21 if front else -20),-170))
+        identity=design.get("identity")
+        shoulder_width=1.
+        if identity is not None:
+            from .identity_art import CUT
+            shoulder_width=CUT[identity["frame"]][0]
+        shoulder=up((bw*(21 if front else -20)*shoulder_width,-170))
         wrist=up(r[which])
         j=elbow(shoulder,wrist,43,-1 if side<0 else 1)
+        if identity is not None:
+            from .identity_art import articulated_arm
+            articulated_arm(c,design,s,r,which,front,shoulder,j,wrist)
+            return
         sk=skin if front else tint(skin,"#594057",.13)
         tube([shoulder,j,wrist],sk,9)
         cuff=between(shoulder,j,.45)
@@ -90,6 +131,13 @@ def draw(c,design,s,r,t,seed,level):
         else:
             line([(wrist[0]+1,wrist[1]+2),(wrist[0]+4,wrist[1]+2)],tint(skin,"#544332",.48),1.1)
     arm("far")
+    if design.get("identity") is not None:
+        from .identity_art import bodice,wardrobe,draw_head
+        bodice(c,design,r)
+        wardrobe(c,design,s,r)
+        draw_head(c,design,s,r,t,seed,level)
+        arm("near",True)
+        return
     # Waist shape differs for build; shoulder/pelvis tilt follows physical effort.
     polygon([up((-bw*16,-179)),up((bw*13,-181)),up((bw*26,-166)),up((bw*24,-124)),
              (bw*26+lean*.4,-108+cr),(bw*23,-96+cr),(-bw*24,-99+cr),up((-bw*25,-150))],shirt)
@@ -140,7 +188,13 @@ def draw(c,design,s,r,t,seed,level):
         if design.get("glasses"):ell(hx+ex,ey,8,7,None,INK,1.6)
     if design.get("glasses"):fline([(3,-2),(8,-2)],INK,1.4)
     fline([(17,3),(16,7),(21,7)],tint(skin,"#624e4d",.46),1)
-    if level>.008:
+    vis=s.get("_viseme")
+    if vis=="rest": level=0
+    if vis and vis!="rest":
+        from .identity_art import mouth,EMOTE
+        def fshape(pts,col,edge,lw): polygon(facepts(pts),col,edge,lw)
+        mouth(fline,fshape,9,15,vis,EMOTE.get(mood,EMOTE["neutral"])[3],skin)
+    elif level>.008:
         # RMS drives an aperture, not a phoneme estimate. A voiced speaker
         # still closes their jaw on quieter parts of the single master take.
         op=min(1,max(0,(level-.008)*7))
