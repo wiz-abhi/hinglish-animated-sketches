@@ -3,7 +3,6 @@
 import argparse
 import json
 import math
-import re
 import shutil
 import subprocess
 import sys
@@ -46,16 +45,14 @@ def meter(p):
         x=float(d[k]);return x if math.isfinite(x) else None
     return {"integrated_lufs":val("input_i"),"true_peak_dbtp":val("input_tp")}
 def streamhash(p):
-    # A Windows ffmpeg launcher may not forward muxed bytes on stdout. Let
-    # FFmpeg write the tiny receipt itself. Stream copy hashes *encoded*
-    # packet payloads, not decoded frames or container metadata.
+    # Stream copy writes only encoded packet payloads (no container metadata
+    # or decoded pixels). Avoid version-specific textual hash muxer receipts
+    # and launcher stdout behavior; hash in Python using bounded-memory reads.
     with tempfile.TemporaryDirectory(prefix="sketch-streamhash-") as tmp:
-        receipt=Path(tmp)/"video.hash"
-        ff(*safein(p),"-map","0:v:0","-c:v","copy","-f","streamhash","-hash","SHA256",receipt)
-        need(receipt.is_file(),"no video payload stream hash")
-        match=re.fullmatch(rb"0,\s*v,\s*SHA256=([0-9a-f]{64})",receipt.read_bytes().strip(),re.I)
-        need(match is not None,"invalid video payload stream hash")
-        return match.group(1).decode("ascii").lower()
+        payload=Path(tmp)/"video.bin"
+        ff(*safein(p),"-map","0:v:0","-c:v","copy","-f","data",payload)
+        need(payload.is_file() and payload.stat().st_size>0,"no encoded video payload to hash")
+        return file_hash(payload)
 def readable(meta):
     return {k:meta[k] for k in ("sha256","duration","sample_rate","frames","channels")}
 def audio_input(ix,meta):
