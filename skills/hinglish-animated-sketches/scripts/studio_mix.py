@@ -3,6 +3,7 @@
 import argparse
 import json
 import math
+import re
 import shutil
 import subprocess
 import sys
@@ -45,9 +46,16 @@ def meter(p):
         x=float(d[k]);return x if math.isfinite(x) else None
     return {"integrated_lufs":val("input_i"),"true_peak_dbtp":val("input_tp")}
 def streamhash(p):
-    data,_=ff(*safein(p),"-map","0:v:0","-c:v","copy","-f","streamhash","-hash","SHA256","-")
-    line=data.decode().strip();need("SHA256=" in line,"no video payload stream hash")
-    return line.split("SHA256=")[-1]
+    # A Windows ffmpeg launcher may not forward muxed bytes on stdout. Let
+    # FFmpeg write the tiny receipt itself. Stream copy hashes *encoded*
+    # packet payloads, not decoded frames or container metadata.
+    with tempfile.TemporaryDirectory(prefix="sketch-streamhash-") as tmp:
+        receipt=Path(tmp)/"video.hash"
+        ff(*safein(p),"-map","0:v:0","-c:v","copy","-f","streamhash","-hash","SHA256",receipt)
+        need(receipt.is_file(),"no video payload stream hash")
+        match=re.fullmatch(rb"0,\s*v,\s*SHA256=([0-9a-f]{64})",receipt.read_bytes().strip(),re.I)
+        need(match is not None,"invalid video payload stream hash")
+        return match.group(1).decode("ascii").lower()
 def readable(meta):
     return {k:meta[k] for k in ("sha256","duration","sample_rate","frames","channels")}
 def audio_input(ix,meta):

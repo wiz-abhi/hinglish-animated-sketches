@@ -61,7 +61,7 @@ class Cast(unittest.TestCase):
         return im.tobytes(),(x,y)
     tiles=[paint(t) for t in art.HAND_FORMS];self.assertEqual(len({t[0] for t in tiles}),len(art.HAND_FORMS));self.assertEqual(len({t[1] for t in tiles}),1)
  def test_custom_plate_preserves_acting_and_does_not_fall_through(self):
-    from renderer.identity_plates import validate_specs,source
+    from renderer.identity_plates import source
     from PIL import ImageDraw
     with tempfile.TemporaryDirectory() as folder:
         root=Path(folder);im=Image.new("RGBA",(96,96));ImageDraw.Draw(im).ellipse((8,8,88,88),fill="#76b1d7");im.save(root/"paint.png")
@@ -72,13 +72,28 @@ class Cast(unittest.TestCase):
         a=frame();self.assertGreater(sum(n for n,rgb in a.getcolors(320*180) if rgb==(118,177,215)),100)
         self.assertNotEqual(a.tobytes(),frame(mood="panic").tobytes());self.assertNotEqual(a.tobytes(),frame(facing="left").tobytes())
         self.assertEqual(sum(n for n,rgb in frame("profile").getcolors(320*180) if rgb==(118,177,215)),0)
-        for name in ("../paint.png","/tmp/foo.png","C:/foo.png","art/a.jpg"):
-            with self.assertRaises(ValueError):validate_specs({"front":{"image":name,"bounds":[-2,-2,2,2]}})
         Image.new("RGB",(22,22),"blue").save(root/"opaque.png")
         with self.assertRaisesRegex(ValueError,"alpha"):source(root,"opaque.png")
         with self.assertRaisesRegex(ValueError,"missing"):source(root,"nope.png")
-        link=root/"linked.png";link.symlink_to(Path(folder).parent/"outside.png")
-        with self.assertRaises(ValueError):source(root,"linked.png")
+ def test_plate_paths_are_portable(self):
+    from renderer.identity_plates import validate_specs
+    def check(name):validate_specs({"front":{"image":name,"bounds":[-2,-2,2,2]}})
+    check("art/subdir/paint.png")
+    for name in ("../paint.png","art/../paint.png","/tmp/foo.png","C:/foo.png","C:foo.png",
+                 "//server/share/art.png",r"art\paint.png","art/a.jpg"):
+        with self.subTest(name=name),self.assertRaises(ValueError):check(name)
+ def test_plate_symlink_cannot_leave_project(self):
+    from renderer.identity_plates import source
+    with tempfile.TemporaryDirectory() as folder:
+        root=Path(folder)/"project";root.mkdir()
+        outside=Path(folder)/"outside.png";im=Image.new("RGBA",(4,4));im.putpixel((1,1),(0,0,0,255));im.save(outside)
+        link=root/"linked.png"
+        try:link.symlink_to(outside)
+        except NotImplementedError:self.skipTest("symlinks unavailable")
+        except OSError as exc:
+            if getattr(exc,"winerror",None)==1314:self.skipTest("Windows symlink privilege unavailable")
+            raise
+        with self.assertRaisesRegex(ValueError,"outside project"):source(root,"linked.png")
  def test_attach_reuses_design_hash_and_refuses_unknown_actor(self):
     project={"shots":[{"actors":{"rain":{}}}],"cast":{}}
     a=attach(self.doc,project);self.assertFalse(project["cast"]);self.assertEqual(a["cast"]["rain"],self.d)

@@ -2,7 +2,7 @@
 from __future__ import annotations
 import math
 from functools import lru_cache
-from pathlib import Path,PureWindowsPath
+from pathlib import Path,PurePosixPath,PureWindowsPath
 from PIL import Image,ImageOps
 
 ANGLES=("front","three-quarter","profile","rear")
@@ -12,7 +12,7 @@ def validate_specs(specs):
     for view,v in specs.items():
         if not isinstance(v,dict) or set(v)!={"image","bounds"}:raise ValueError("face plate requires image and bounds")
         name=v["image"]; b=v["bounds"]
-        if (not isinstance(name,str) or not name or "\\" in name or Path(name).is_absolute() or PureWindowsPath(name).drive or ".." in Path(name).parts or Path(name).suffix.lower()!=".png"):
+        if (not isinstance(name,str) or not name or "\\" in name or PureWindowsPath(name).anchor or ".." in PurePosixPath(name).parts or PurePosixPath(name).suffix.lower()!=".png"):
             raise ValueError("face plate must be a relative PNG inside project")
         if not isinstance(b,(list,tuple)) or len(b)!=4 or any(type(n) not in (float,int) or not math.isfinite(n) or abs(n)>100 for n in b) or not(b[0]<b[2] and b[1]<b[3]):
             raise ValueError("face plate bounds require 4 finite, increasing head-local coordinates in -100..100")

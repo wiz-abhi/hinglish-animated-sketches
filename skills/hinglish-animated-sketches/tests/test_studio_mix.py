@@ -2,7 +2,8 @@
 import array, hashlib, json, math, random, shutil, subprocess, sys, tempfile, unittest, wave
 from pathlib import Path
 S=Path(__file__).resolve().parents[1]/"scripts";sys.path.insert(0,str(S))
-from studio_mix import execute, file_hash
+from unittest.mock import patch
+from studio_mix import execute, file_hash, streamhash
 
 def mk(path,kind):
     rng=random.Random(137)
@@ -20,6 +21,23 @@ def left_mean(wav,t):
     with wave.open(str(wav),'rb') as w:
         w.setpos(int(w.getframerate()*t));b=w.readframes(int(.1*w.getframerate()))
     return sum(abs(int.from_bytes(b[k:k+3],"little",signed=True)) for k in range(0,len(b),6))/(len(b)/6)
+class PayloadReceipt(unittest.TestCase):
+    def test_ignores_stdout_and_validates_complete_receipt(self):
+        digest=b"A1"*32
+        for data,valid in [(b"0,v,SHA256="+digest+b"\r\n",True),
+                           (None,False),(b"0,v,SHA256=bad",False),
+                           (b"0,a,SHA256="+digest,False),
+                           (b"0,v,SHA256="+digest+b"\n0,v,SHA256="+digest,False)]:
+            def quiet_launcher(*args):
+                dst=Path(args[-1])
+                self.assertNotEqual(str(dst),"-")
+                if data is not None:dst.write_bytes(data)
+                return b"",b""
+            with self.subTest(data=data),patch("studio_mix.ff",side_effect=quiet_launcher):
+                if valid:self.assertEqual(streamhash("in.mp4"),digest.decode().lower())
+                else:
+                    with self.assertRaisesRegex(ValueError,"video payload stream hash"):streamhash("in.mp4")
+
 @unittest.skipUnless(shutil.which('ffmpeg') and shutil.which('ffprobe'),'FFmpeg+FFprobe required')
 class StudioMix(unittest.TestCase):
     def setUp(self):
@@ -46,6 +64,10 @@ class StudioMix(unittest.TestCase):
         subprocess.run(['ffmpeg','-nostdin','-v','error','-f','lavfi','-i','color=c=blue:s=96x64:r=24:d=2','-c:v','mpeg4',str(p)],check=True)
         r=execute(self.m,self.dir/'d',p)
         self.assertEqual(r['video']['source_sha256'],file_hash(p));self.assertEqual(len(r['video']['video_payload_sha256']),64)
+        raw=self.dir/'payload.bin'
+        subprocess.run(['ffmpeg','-nostdin','-v','error','-i',str(p),'-map','0:v:0','-c:v','copy','-f','data',str(raw)],check=True)
+        self.assertGreater(raw.stat().st_size,0)
+        self.assertEqual(r['video']['video_payload_sha256'],file_hash(raw))
         self.assertIsInstance(r['video']['true_peak_dbtp'],float)
     def test_no_foley_lane(self):
         self.d['stems']=[];self.save();r=execute(self.m,self.dir/'out');self.assertEqual(r['stems'],[])

@@ -121,14 +121,44 @@ def encode_piece(ff, dst, width, height, fps, begin, end, shot, frame_factory, l
             proc.stdin.close()
             if proc.wait():
                 raise ValueError(f"shot encoding failed: {log.read_text(errors='replace')[-1200:]}")
-        except BaseException:
-            if proc.poll() is None:
-                proc.kill()
-            proc.wait()
-            if not proc.stdin.closed:
-                try: proc.stdin.close()
-                except BrokenPipeError: pass
+        except BaseException as original:
+            try:
+                stop_failed_encoder(proc)
+            except (OSError, subprocess.SubprocessError) as cleanup_error:
+                if hasattr(original, "add_note"):
+                    original.add_note(f"encoder cleanup also failed: {cleanup_error}")
             raise
+
+
+def stop_failed_encoder(proc):
+    # Feed EOF to the *actual* encoder first. On Windows the Popen process
+    # may be a launcher: killing it first can orphan FFmpeg with the temporary
+    # MP4 open, masking the frame error during directory cleanup.
+    if not proc.stdin.closed:
+        try:
+            proc.stdin.close()
+        except OSError:
+            pass  # the encoder may already have closed its pipe
+    try:
+        proc.wait(timeout=10)
+        return
+    except subprocess.TimeoutExpired:
+        pass
+    if os.name == "nt":
+        # Stop both a stuck shim and its child, not every FFmpeg process.
+        try:
+            subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                           timeout=5, check=True)
+        except (OSError, subprocess.SubprocessError):
+            proc.terminate()  # direct-process fallback if taskkill is unavailable
+    else:
+        proc.terminate()
+    try:
+        proc.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait(timeout=5)
 
 
 def concat_escape(path):

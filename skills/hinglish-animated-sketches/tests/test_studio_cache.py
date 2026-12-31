@@ -8,14 +8,48 @@ import sys
 import tempfile
 import unittest
 import wave
+from unittest import mock
 
 from PIL import Image
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
-from studio_cache import encode_cached, shot_key
+from studio_cache import encode_cached, encode_piece, shot_key
 
 FF = shutil.which("ffmpeg")
 FP = shutil.which("ffprobe")
+
+
+class EncoderShutdownTests(unittest.TestCase):
+    def test_frame_error_closes_input_before_waiting_and_preserves_original(self):
+        proc = mock.Mock()
+        proc.stdin.closed = False
+        error = ValueError("interrupted render")
+        with tempfile.TemporaryDirectory() as td, mock.patch("studio_cache.subprocess.Popen", return_value=proc):
+            root = Path(td)
+            with self.assertRaises(ValueError) as caught:
+                encode_piece("ffmpeg", root/"part.mp4", 8, 8, 24, 0, 1, {}, mock.Mock(side_effect=error), root/"log")
+        self.assertIs(caught.exception, error)
+        self.assertEqual(proc.mock_calls, [mock.call.stdin.close(), mock.call.wait(timeout=10)])
+
+    def test_encoder_ignoring_eof_is_stopped_without_masking_interrupt(self):
+        proc = mock.Mock(pid=42)
+        proc.stdin.closed = False
+        error = KeyboardInterrupt()
+        timeout = subprocess.TimeoutExpired("ffmpeg", 1)
+        proc.wait.side_effect = [timeout, timeout, 0]
+        with (tempfile.TemporaryDirectory() as td,
+              mock.patch("studio_cache.subprocess.Popen", return_value=proc),
+              mock.patch("studio_cache.subprocess.run") as run):
+            root = Path(td)
+            with self.assertRaises(KeyboardInterrupt) as caught:
+                encode_piece("ffmpeg", root/"part.mp4", 8, 8, 24, 0, 1, {}, mock.Mock(side_effect=error), root/"log")
+        self.assertIs(caught.exception, error)
+        if sys.platform == "win32":
+            self.assertEqual(run.call_args.args[0], ["taskkill", "/PID", "42", "/T", "/F"])
+        else:
+            proc.terminate.assert_called_once_with()
+        proc.kill.assert_called_once_with()
+        self.assertTrue(all(call.kwargs["timeout"] > 0 for call in proc.wait.call_args_list))
 
 
 @unittest.skipUnless(FF and FP, "requires FFmpeg/ffprobe")
@@ -101,6 +135,9 @@ class ShotCacheTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"interrupt"):
             self.run_cache(fail=12)
         self.assertFalse((self.root/"result-1.mp4").exists())
+        self.assertEqual(list(self.cache.glob(".work-*")), [])
+        self.assertEqual(len(list(self.cache.glob("*.mp4"))), 1)
+        self.assertEqual(len(list(self.cache.glob("*.json"))), 1)
         self.count.clear()
         _,r=self.run_cache()
         self.assertEqual(r["hits"],1)
